@@ -14,6 +14,7 @@ import { CajaModule } from './caja/caja.module';
 import { FacturacionModule } from './facturacion/facturacion.module';
 import { InventarioModule } from './inventario/inventario.module';
 import { InformesModule } from './informes/informes.module';
+import { PagosModule } from './pagos/pagos.module';
 import { UtilsModule } from './utils/utils.module';
 import { AdminModule } from './admin/admin.module';
 import { HealthModule } from './health/health.module';
@@ -39,6 +40,7 @@ import { RlsContextInterceptor } from './common/interceptors/rls-context.interce
     FacturacionModule,
     InventarioModule,
     InformesModule,
+    PagosModule,
     UtilsModule,
     AdminModule,
     HealthModule,

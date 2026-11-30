@@ -220,6 +220,13 @@ export const TicketFactura = ({ pedido, negocio, cliente, onClose, numero, vuelt
             </>
           )}
 
+          {montoRecibido > 0 && (
+            <div style={{ textAlign: 'center', margin: '4px 0' }}>
+              <p style={{ fontSize: '12px', color: '#000', margin: '2px 0' }}>
+                RECIBIDO: {formatGuarani(montoRecibido)}
+              </p>
+            </div>
+          )}
           {vuelto > 0 && (
             <div style={{ textAlign: 'center', margin: '4px 0' }}>
               <p style={{ fontWeight: 'bold', fontSize: '14px', color: '#000', margin: '2px 0' }}>

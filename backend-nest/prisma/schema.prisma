@@ -39,6 +39,8 @@ model Restaurante {
   inventarios      Inventario[]
   movimientosInventario MovimientoInventario[]
   pagos            PagoLicencia[]
+  pagosClientes    Pago[]          @relation("PagosClientesRestaurante")
+  pagoHistorial    PagoHistorial[] @relation("PagoHistorialRestaurante")
 
   @@map("restaurantes")
 }
@@ -171,6 +173,7 @@ model Pedido {
   generarComanda Boolean  @default(false) @map("generar_comanda")
   generarFactura Boolean  @default(false) @map("generar_factura")
   tipoIva        Int      @default(10) @map("tipo_iva")
+  estadoPago     String   @default("pendiente") @map("estado_pago")
   motivoCancelacion String? @map("motivo_cancelacion")
   canceladoEnEstado String? @map("cancelado_en_estado")
   createdAt      DateTime @default(now()) @map("created_at")
@@ -182,6 +185,7 @@ model Pedido {
   impresiones    Impresion[]
   facturas       Factura[]
   movimientosCaja MovimientoCaja[]
+  pagos           Pago[]
 
   @@map("pedidos")
 }
@@ -269,18 +273,32 @@ model Factura {
 }
 
 model MetodoPago {
-  id            Int      @id @default(autoincrement())
-  restauranteId Int?     @map("restaurante_id")
-  nombre        String
-  etiqueta      String
-  icono         String   @default("payments")
-  color         String   @default("#4CAF50")
-  activo        Boolean  @default(true)
-  orden         Int      @default(0)
+  id                   Int      @id @default(autoincrement())
+  restauranteId        Int?     @map("restaurante_id")
+  nombre               String
+  etiqueta             String
+  icono                String   @default("payments")
+  color                String   @default("#4CAF50")
+  activo               Boolean  @default(true)
+  orden                Int      @default(0)
+  codigo               String?
+  tipo                 String   @default("otro")
+  descripcion          String   @default("")
+  instrucciones        String   @default("")
+  datosConfig          Json     @default("{}") @map("datos_config")
+  requiereVerificacion Boolean  @default(false) @map("requiere_verificacion")
+  disponibleInterno    Boolean  @default(true) @map("disponible_interno")
+  disponibleOnline     Boolean  @default(false) @map("disponible_online")
+  esEfectivo           Boolean  @default(false) @map("es_efectivo")
+  permiteVuelto        Boolean  @default(false) @map("permite_vuelto")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @default(now()) @map("updated_at")
 
   restaurante Restaurante? @relation(fields: [restauranteId], references: [id])
+  pagos       Pago[]
 
   @@unique([restauranteId, nombre])
+  @@unique([restauranteId, id])
   @@map("metodos_pago")
 }
 
@@ -314,6 +332,7 @@ model MovimientoCaja {
   moneda        String   @default("PYG")
   montoPyg      Int      @map("monto_pyg")
   pedidoId      Int?     @map("pedido_id")
+  pagoId        Int?     @map("pago_id")
   detallePagos  Json?    @map("detalle_pagos")
   motivo        String   @default("") @map("motivo")
   usuarioId     Int?     @map("usuario_id")
@@ -349,6 +368,7 @@ model CorteCaja {
   diferencia           Int      @default(0)
   tipoDiferencia       String   @default("") @map("tipo_diferencia")
   observaciones        String   @default("")
+  detalleMetodos       Json     @default("{}") @map("detalle_metodos")
   createdAt            DateTime @default(now()) @map("created_at")
 
   restaurante  Restaurante @relation(fields: [restauranteId], references: [id])
@@ -390,6 +410,64 @@ model MovimientoInventario {
   inventario  Inventario   @relation(fields: [inventarioId], references: [id])
 
   @@map("movimientos_inventario")
+}
+
+model Pago {
+  id                Int      @id @default(autoincrement())
+  restauranteId     Int      @map("restaurante_id")
+  pedidoId          Int      @map("pedido_id")
+  sessionId         Int?     @map("session_id")
+  movimientoId      Int?     @map("movimiento_id")
+  metodoPagoId      Int?     @map("metodo_pago_id")
+  metodoPago        String   @map("metodo_pago")
+  tipo              String   @default("cobro")
+  monto             Int
+  moneda            String   @default("PYG")
+  montoPyg          Int      @map("monto_pyg")
+  estado            String   @default("pendiente")
+  montoRecibido     Int      @default(0) @map("monto_recibido")
+  vuelto            Int      @default(0)
+  referencia        String   @default("")
+  terminal          String   @default("")
+  proveedor         String   @default("")
+  operadorId        Int?     @map("operador_id")
+  verificadoPor     Int?     @map("verificado_por")
+  verificadoEn      DateTime? @map("verificado_en")
+  observaciones     String   @default("")
+  datos             Json     @default("{}")
+  idempotencyKey    String?  @map("idempotency_key")
+  pagoOriginalId    Int?     @map("pago_original_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @default(now()) @map("updated_at")
+
+  restaurante  Restaurante  @relation("PagosClientesRestaurante", fields: [restauranteId], references: [id])
+  pedido       Pedido       @relation(fields: [pedidoId], references: [id])
+  metodo       MetodoPago?  @relation(fields: [metodoPagoId], references: [id])
+  pagoOriginal Pago?        @relation("PagoReembolso", fields: [pagoOriginalId], references: [id])
+  reembolsos   Pago[]       @relation("PagoReembolso")
+  historial    PagoHistorial[]
+
+  @@index([restauranteId, pedidoId])
+  @@index([restauranteId, estado])
+  @@map("pagos")
+}
+
+model PagoHistorial {
+  id             Int       @id @default(autoincrement())
+  restauranteId  Int       @map("restaurante_id")
+  pagoId         Int       @map("pago_id")
+  estadoAnterior String?   @map("estado_anterior")
+  estadoNuevo    String    @map("estado_nuevo")
+  monto          Int?
+  operadorId     Int?      @map("operador_id")
+  observacion    String    @default("")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  restaurante Restaurante @relation("PagoHistorialRestaurante", fields: [restauranteId], references: [id])
+  pago        Pago        @relation(fields: [pagoId], references: [id])
+
+  @@index([pagoId, createdAt])
+  @@map("pago_historial")
 }
 
 model PagoLicencia {

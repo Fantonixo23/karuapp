@@ -10,6 +10,7 @@ export const ALL_AREAS = [
   { path: '/app/carta', icon: 'menu_book', label: 'Carta', desc: 'Menu del local', modulo: 'carta' },
   { path: '/app/autoservicio', icon: 'storefront', label: 'Autoservicio', desc: 'Pedidos autoservicio', modulo: 'autoservicio' },
   { path: '/app/configuracion', icon: 'settings', label: 'Configuración', desc: 'Datos del negocio', modulo: 'configuracion' },
+  { path: '/app/metodos-pago', icon: 'payments', label: 'Métodos de pago', desc: 'Cobros, QR y reembolsos', modulo: 'metodosPago' },
 ]
 
 export const ROL_INFO = {
@@ -20,12 +21,12 @@ export const ROL_INFO = {
 }
 
 export const MODULOS_POR_ROL = {
-  administrador: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion'],
+  administrador: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
   cajero:        ['inicio', 'mesas', 'caja', 'delivery', 'cocina', 'carta'],
   mesero:        ['inicio', 'mesas', 'cocina', 'carta'],
   cocina:        ['inicio', 'cocina'],
 }
 
-export const MOBILE_HIDDEN_MODULES = ['caja', 'informes', 'configuracion', 'funcionarios']
+export const MOBILE_HIDDEN_MODULES = ['caja', 'informes', 'configuracion', 'funcionarios', 'metodosPago']
 
 export const LOGIN_HABILITADO = false

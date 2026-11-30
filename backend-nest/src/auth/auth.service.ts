@@ -586,7 +586,7 @@ export class AuthService {
 
   private getModulosAcceso(rol: string): string[] {
     const map: Record<string, string[]> = {
-      administrador: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion'],
+      administrador: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago'],
       cajero: ['mesas', 'caja', 'delivery', 'cocina'],
       mesero: ['mesas', 'cocina'],
       cocina: ['cocina'],

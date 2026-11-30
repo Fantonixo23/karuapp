@@ -80,6 +80,14 @@ export class PedidosController {
     @Body() body: any,
   ) {
     const pedido = await this.service.pagar(rid, +id, body, uid);
+    const detallePagos = (pedido.pagos || []).map((p: any) => ({
+      metodo: p.metodo_pago,
+      moneda: p.moneda,
+      monto_pyg: p.monto_pyg,
+      vuelto: p.vuelto,
+      estado: p.estado,
+    }));
+    const montoRecibido = (pedido.pagos || []).reduce((sum: number, p: any) => sum + Number(p.monto_recibido || 0), 0);
     return {
       success: true,
       pedido: {
@@ -88,7 +96,21 @@ export class PedidosController {
         metodo_pago: pedido.metodo_pago,
         propina: String(pedido.propina),
         total: String(pedido.total),
+        estado_pago: pedido.estado_pago,
+        saldo_pendiente: pedido.saldo_pendiente,
+        detalle_pagos: detallePagos,
       },
+      cobrados: [pedido.id],
+      total_cobrado: String(pedido.total),
+      total_con_propina: String(pedido.total + pedido.propina),
+      vuelto: pedido.vuelto,
+      monto_recibido: montoRecibido,
+      estado_pago: pedido.estado_pago,
+      saldo_pendiente: pedido.saldo_pendiente,
+      numero_factura: pedido.numero_orden,
+      factura: null,
+      detalle_pagos: detallePagos,
+      pedidos: [pedido],
     };
   }
 

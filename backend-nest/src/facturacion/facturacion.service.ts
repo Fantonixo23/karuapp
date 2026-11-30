@@ -1,11 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { PagosService } from '../pagos/pagos.service';
 
 const escapeLike = (v: string) => `%${v.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 
 @Injectable()
 export class FacturacionService {
-  constructor(private db: DatabaseService) {}
+  constructor(
+    private db: DatabaseService,
+    private pagos: PagosService,
+  ) {}
 
   async getConfig(restauranteId: number) {
     return this.db.run(async (db) =>
@@ -61,66 +65,19 @@ export class FacturacionService {
   }
 
   async listarMetodosPago(restauranteId: number) {
-    return this.db.run(async (db) =>
-      db
-        .selectFrom('metodos_pago')
-        .selectAll()
-        .where('restaurante_id', '=', restauranteId)
-        .orderBy('orden', 'asc')
-        .execute(),
-    );
+    return this.pagos.listarMetodos(restauranteId);
   }
 
   async crearMetodoPago(restauranteId: number, data: any) {
-    return this.db.run(async (db) =>
-      db
-        .insertInto('metodos_pago')
-        .values({
-          restaurante_id: restauranteId,
-          nombre: data.nombre,
-          etiqueta: data.etiqueta,
-          icono: data.icono || 'payments',
-          color: data.color || '#4CAF50',
-          activo: data.activo ?? true,
-          orden: data.orden || 0,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow(),
-    );
+    return this.pagos.crearMetodo(restauranteId, data);
   }
 
   async actualizarMetodoPago(restauranteId: number, id: number, data: any) {
-    return this.db.run(async (db) =>
-      db
-        .updateTable('metodos_pago')
-        .set({
-          ...(data.nombre !== undefined && { nombre: data.nombre }),
-          ...(data.etiqueta !== undefined && { etiqueta: data.etiqueta }),
-          ...(data.icono !== undefined && { icono: data.icono }),
-          ...(data.color !== undefined && { color: data.color }),
-          ...(data.activo !== undefined && { activo: data.activo }),
-          ...(data.orden !== undefined && { orden: data.orden }),
-        })
-        .where('id', '=', id)
-        .where('restaurante_id', '=', restauranteId)
-        .returningAll()
-        .executeTakeFirst(),
-    );
+    return this.pagos.actualizarMetodo(restauranteId, id, data);
   }
 
   async eliminarMetodoPago(restauranteId: number, id: number) {
-    return this.db.transaction(async (tx) => {
-      const mp = await tx
-        .selectFrom('metodos_pago')
-        .select('id')
-        .where('id', '=', id)
-        .where('restaurante_id', '=', restauranteId)
-        .executeTakeFirst();
-      if (!mp) throw new NotFoundException('Método de pago no encontrado');
-
-      await tx.deleteFrom('metodos_pago').where('id', '=', id).execute();
-      return { success: true };
-    });
+    return this.pagos.eliminarMetodo(restauranteId, id);
   }
 
   async listarTimbrados(restauranteId: number) {

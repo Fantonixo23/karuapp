@@ -5,6 +5,7 @@ import { countInt } from '../database/agg';
 import { JsonValue } from '../database/database.types';
 import { RealtimeService } from '../realtime/realtime.service';
 import { rangoDiaParaguay } from '../common/fecha';
+import { PagosService } from '../pagos/pagos.service';
 
 const TRANSICIONES_VALIDAS: Record<string, string[]> = {
   pendiente: ['cocinando', 'cancelado'],
@@ -63,6 +64,7 @@ const PEDIDO_CON_RELACIONES = (qb: any) =>
       'pedidos.generar_comanda',
       'pedidos.generar_factura',
       'pedidos.tipo_iva',
+      'pedidos.estado_pago',
       'pedidos.motivo_cancelacion',
       'pedidos.cancelado_en_estado',
       'pedidos.created_at',
@@ -76,6 +78,7 @@ export class PedidosService {
   constructor(
     private db: DatabaseService,
     private realtime: RealtimeService,
+    private pagos: PagosService,
   ) {}
 
   async listar(restauranteId: number, filtros?: { estado?: string; delivery?: string; tipo_pedido?: string }) {
@@ -292,16 +295,37 @@ export class PedidosService {
         .executeTakeFirst();
       if (!session) throw new BadRequestException('No hay una sesión de caja abierta');
 
-      const metodoPago = data.metodo_pago || 'efectivo';
       const propina = this.normalizarPropina(data.propina);
       const totalConPropina = pedido.total + propina;
+      const cobro = await this.pagos.registrarCobros(
+        tx,
+        restauranteId,
+        id,
+        session.id,
+        null,
+        data,
+        totalConPropina,
+        usuarioId,
+      );
+      const pagoCompleto = ['pagado', 'pendiente_verificacion'].includes(cobro.estadoPago);
+      const estadoPedido = pagoCompleto ? 'pagado' : pedido.estado;
+      const detallePagos = JSON.stringify(
+        cobro.pagos.map((p: any) => ({
+          metodo: p.metodo_pago,
+          moneda: p.moneda,
+          monto_pyg: p.monto_pyg,
+          vuelto: p.vuelto,
+          estado: p.estado, referencia: p.referencia || null,
+        })),
+      );
 
       const updated = await tx
         .updateTable('pedidos')
         .set({
-          estado: 'pagado',
-          metodo_pago: metodoPago,
+          estado: estadoPedido,
+          metodo_pago: cobro.metodoPrincipal,
           propina,
+          detalle_pagos: detallePagos,
           marca_tarjeta: data.marca_tarjeta || '',
           ultimos_4: data.ultimos_4 || '',
           comprobante_nro: data.comprobante_nro || '',
@@ -311,27 +335,39 @@ export class PedidosService {
           updated_at: new Date(),
         })
         .where('id', '=', id)
-        .returning(['id', 'numero_orden', 'estado', 'metodo_pago', 'propina', 'total'])
+        .returning(['id', 'numero_orden', 'estado', 'metodo_pago', 'propina', 'total', 'estado_pago'])
         .executeTakeFirstOrThrow();
 
-      await tx
+      const movimiento = await tx
         .insertInto('caja_movimientos')
         .values({
           restaurante_id: restauranteId,
           session_id: session.id,
           tipo: 'venta',
-          metodo_pago: metodoPago,
+          metodo_pago: cobro.metodoPrincipal,
           monto: totalConPropina,
           moneda: 'PYG',
           monto_pyg: totalConPropina,
           pedido_id: id,
+          pago_id: cobro.pagos[0]?.id ?? null,
+          detalle_pagos: detallePagos,
           propina,
+          vuelto: cobro.vueltoTotal,
           usuario_id: usuarioId || null,
         })
-        .execute();
+        .returning('id')
+        .executeTakeFirstOrThrow();
+
+      if (cobro.pagos.length > 0) {
+        await tx
+          .updateTable('pagos')
+          .set({ movimiento_id: movimiento.id })
+          .where('id', 'in', cobro.pagos.map((p: any) => p.id))
+          .execute();
+      }
 
       let liberadaMesa = false;
-      if (pedido.mesa_id) {
+      if (pagoCompleto && pedido.mesa_id) {
         const otrosActivos = await tx
           .selectFrom('pedidos')
           .select(() => countInt())
@@ -350,15 +386,27 @@ export class PedidosService {
         }
       }
 
-      await this.descontarInventario(tx, restauranteId, id, pedido.items);
+      if (pagoCompleto) await this.descontarInventario(tx, restauranteId, id, pedido.items);
 
-      return { updated, totalConPropina, metodoPago, mesaId: pedido.mesa_id, liberadaMesa };
+      return {
+        updated: {
+          ...updated,
+          estado_pago: cobro.estadoPago,
+          pagos: cobro.pagos,
+          saldo_pendiente: cobro.saldoPendiente,
+          vuelto: cobro.vueltoTotal,
+        },
+        totalConPropina,
+        metodoPago: cobro.metodoPrincipal,
+        mesaId: pedido.mesa_id,
+        liberadaMesa,
+      };
     });
 
     await this.realtime.emitPedidoUpdate(restauranteId, {
       id: resultado.updated.id,
       numero_orden: resultado.updated.numero_orden,
-      estado: 'pagado',
+      estado: resultado.updated.estado,
     });
 
     if (resultado.liberadaMesa) {
@@ -401,7 +449,7 @@ export class PedidosService {
 
       const pedidos = await tx
         .selectFrom('pedidos')
-        .select(['id', 'total', 'numero_orden', 'items'])
+        .select(['id', 'estado', 'total', 'numero_orden', 'items'])
         .where('restaurante_id', '=', restauranteId)
         .where('mesa_id', '=', mesaId)
         .where('estado', 'not in', ['pagado', 'cancelado'])
@@ -410,26 +458,42 @@ export class PedidosService {
 
       if (!pedidos.length) return { error: 'No hay pedidos en esta mesa' as const };
 
-      const metodoPago = body.metodo_pago || 'efectivo';
       const propinas = this.normalizarPropina(body.propina);
-      const detallePagos = body.detalle_pagos ? JSON.stringify(body.detalle_pagos) : null;
-      const montoRecibido = this.normalizarMontoRecibido(body.monto_recibido);
       const totalPedidos = pedidos.reduce((s, p) => s + p.total, 0);
       const totalConPropina = totalPedidos + propinas;
-      const vuelto = montoRecibido > 0 ? Math.max(0, montoRecibido - totalConPropina) : 0;
+      const cobro = await this.pagos.registrarCobros(
+        tx,
+        restauranteId,
+        pedidos[0].id,
+        session.id,
+        null,
+        body,
+        totalConPropina,
+        usuarioId,
+      );
+      const pagoCompleto = ['pagado', 'pendiente_verificacion'].includes(cobro.estadoPago);
+      const detallePagos = JSON.stringify(
+        cobro.pagos.map((p: any) => ({
+          metodo: p.metodo_pago,
+          moneda: p.moneda,
+          monto_pyg: p.monto_pyg,
+          vuelto: p.vuelto,
+          estado: p.estado, referencia: p.referencia || null,
+        })),
+      );
       const idsCobrados: number[] = [];
+      let primerMovimientoId: number | null = null;
 
       for (const pedido of pedidos) {
-        // La propina se prorratea entre los pedidos de la mesa y se registra
-        // en caja junto al venta (antes se guardaba 0 y se perdia en el arqueo).
         const propinaPedido = totalPedidos > 0 ? Math.round((propinas * pedido.total) / totalPedidos) : 0;
         const monto = pedido.total + propinaPedido;
 
         await tx
           .updateTable('pedidos')
           .set({
-            estado: 'pagado',
-            metodo_pago: metodoPago,
+            estado: pagoCompleto ? 'pagado' : pedido.estado,
+            estado_pago: cobro.estadoPago,
+            metodo_pago: cobro.metodoPrincipal,
             propina: propinaPedido,
             detalle_pagos: detallePagos,
             cliente_tipo: body.cliente_tipo || 'consumidor',
@@ -441,29 +505,39 @@ export class PedidosService {
           .where('id', '=', pedido.id)
           .execute();
 
-        await tx
+        const movimiento = await tx
           .insertInto('caja_movimientos')
           .values({
             restaurante_id: restauranteId,
             session_id: session.id,
             tipo: 'venta',
-            metodo_pago: metodoPago,
+            metodo_pago: cobro.metodoPrincipal,
             monto,
             moneda: 'PYG',
             monto_pyg: monto,
             pedido_id: pedido.id,
+            pago_id: primerMovimientoId === null ? cobro.pagos[0]?.id ?? null : null,
             detalle_pagos: detallePagos,
             propina: propinaPedido,
-            // El vuelto es del cobro entero: se registra en un solo movimiento
-            // para no sumarlo varias veces en los reportes.
-            vuelto: idsCobrados.length === 0 ? vuelto : 0,
+            vuelto: primerMovimientoId === null ? cobro.vueltoTotal : 0,
             usuario_id: usuarioId,
           })
-          .execute();
+          .returning('id')
+          .executeTakeFirstOrThrow();
 
-        await this.descontarInventario(tx, restauranteId, pedido.id, pedido.items);
+        if (primerMovimientoId === null) primerMovimientoId = movimiento.id;
+
+        if (pagoCompleto) await this.descontarInventario(tx, restauranteId, pedido.id, pedido.items);
 
         idsCobrados.push(pedido.id);
+      }
+
+      if (cobro.pagos.length > 0 && primerMovimientoId !== null) {
+        await tx
+          .updateTable('pagos')
+          .set({ movimiento_id: primerMovimientoId })
+          .where('id', 'in', cobro.pagos.map((p: any) => p.id))
+          .execute();
       }
 
       const restantes = await tx
@@ -473,7 +547,7 @@ export class PedidosService {
         .where('estado', 'not in', ['pagado', 'cancelado'])
         .executeTakeFirst();
 
-      const liberada = (restantes?.c ?? 0) === 0;
+      const liberada = pagoCompleto && (restantes?.c ?? 0) === 0;
       if (liberada) {
         await tx.updateTable('mesas').set({ estado: 'disponible', updated_at: new Date() }).where('id', '=', mesaId).execute();
       }
@@ -482,7 +556,12 @@ export class PedidosService {
         cobrados: idsCobrados,
         totalPedidos,
         totalConPropina,
-        metodoPago,
+        metodoPago: cobro.metodoPrincipal,
+        estadoPago: cobro.estadoPago,
+        saldoPendiente: cobro.saldoPendiente,
+        vuelto: cobro.vueltoTotal,
+        montoRecibido: cobro.totalRecibido,
+        detallePagos,
         liberado: liberada,
         pedidos,
         numeroFactura: pedidos[0]?.numero_orden ?? null,
@@ -499,21 +578,18 @@ export class PedidosService {
       metodo_pago: resultado.metodoPago,
     });
 
-    const montoRecibido = this.normalizarMontoRecibido(body.monto_recibido);
-    const vuelto = montoRecibido > 0 ? Math.max(0, montoRecibido - resultado.totalConPropina) : 0;
-
-    // SIFEN esta fuera de alcance: no se genera comprobante electronico, pero el
-    // contrato de Caja.jsx espera estos campos. `factura: null` = sin CDC/kude/QR.
     return {
       success: true as const,
       cobrados: resultado.cobrados,
       total_cobrado: String(resultado.totalPedidos),
       total_con_propina: String(resultado.totalConPropina),
-      vuelto,
-      monto_recibido: montoRecibido,
+      vuelto: resultado.vuelto,
+      monto_recibido: resultado.montoRecibido,
+      estado_pago: resultado.estadoPago,
+      saldo_pendiente: resultado.saldoPendiente,
       numero_factura: resultado.numeroFactura,
       factura: null,
-      detalle_pagos: body.detalle_pagos || [],
+      detalle_pagos: JSON.parse(resultado.detallePagos),
       pedidos: resultado.pedidos,
     };
   }
@@ -545,18 +621,36 @@ export class PedidosService {
       if (pedido.estado === 'pagado') return { error: 'Este ticket ya fue cobrado' as const };
       if (pedido.estado === 'cancelado') return { error: 'No se puede cobrar un ticket cancelado' as const };
 
-      const metodoPago = body.metodo_pago || 'efectivo';
       const propina = this.normalizarPropina(body.propina);
-      const detallePagos = body.detalle_pagos ? JSON.stringify(body.detalle_pagos) : null;
-      const montoRecibido = this.normalizarMontoRecibido(body.monto_recibido);
       const totalConPropina = pedido.total + propina;
-      const vuelto = montoRecibido > 0 ? Math.max(0, montoRecibido - totalConPropina) : 0;
+      const cobro = await this.pagos.registrarCobros(
+        tx,
+        restauranteId,
+        id,
+        session.id,
+        null,
+        body,
+        totalConPropina,
+        usuarioId,
+      );
+      const pagoCompleto = ['pagado', 'pendiente_verificacion'].includes(cobro.estadoPago);
+      const estadoPedido = pagoCompleto ? 'pagado' : pedido.estado;
+      const detallePagos = JSON.stringify(
+        cobro.pagos.map((p: any) => ({
+          metodo: p.metodo_pago,
+          moneda: p.moneda,
+          monto_pyg: p.monto_pyg,
+          vuelto: p.vuelto,
+          estado: p.estado, referencia: p.referencia || null,
+        })),
+      );
 
       await tx
         .updateTable('pedidos')
         .set({
-          estado: 'pagado',
-          metodo_pago: metodoPago,
+          estado: estadoPedido,
+          estado_pago: cobro.estadoPago,
+          metodo_pago: cobro.metodoPrincipal,
           propina,
           detalle_pagos: detallePagos,
           cliente_tipo: body.cliente_tipo || 'consumidor',
@@ -568,27 +662,47 @@ export class PedidosService {
         .where('id', '=', id)
         .execute();
 
-      await tx
+      const movimiento = await tx
         .insertInto('caja_movimientos')
         .values({
           restaurante_id: restauranteId,
           session_id: session.id,
           tipo: 'venta',
-          metodo_pago: metodoPago,
+          metodo_pago: cobro.metodoPrincipal,
           monto: totalConPropina,
           moneda: 'PYG',
           monto_pyg: totalConPropina,
           pedido_id: id,
+          pago_id: cobro.pagos[0]?.id ?? null,
           detalle_pagos: detallePagos,
           propina,
-          vuelto,
+          vuelto: cobro.vueltoTotal,
           usuario_id: usuarioId || null,
         })
-        .execute();
+        .returning('id')
+        .executeTakeFirstOrThrow();
 
-      await this.descontarInventario(tx, restauranteId, id, pedido.items);
+      if (cobro.pagos.length > 0) {
+        await tx
+          .updateTable('pagos')
+          .set({ movimiento_id: movimiento.id })
+          .where('id', 'in', cobro.pagos.map((p: any) => p.id))
+          .execute();
+      }
 
-      return { pedido, totalConPropina, metodoPago, vuelto, montoRecibido };
+      if (pagoCompleto) await this.descontarInventario(tx, restauranteId, id, pedido.items);
+
+      return {
+        pedido,
+        estadoPedido,
+        totalConPropina,
+        metodoPago: cobro.metodoPrincipal,
+        estadoPago: cobro.estadoPago,
+        saldoPendiente: cobro.saldoPendiente,
+        vuelto: cobro.vueltoTotal,
+        montoRecibido: cobro.totalRecibido,
+        detallePagos,
+      };
     });
 
     if ('error' in resultado) {
@@ -598,7 +712,7 @@ export class PedidosService {
     await this.realtime.emitPedidoUpdate(restauranteId, {
       id,
       numero_orden: resultado.pedido.numero_orden,
-      estado: 'pagado',
+      estado: resultado.estadoPedido,
     });
 
     await this.realtime.emitCobro(restauranteId, {
@@ -614,9 +728,11 @@ export class PedidosService {
       total_con_propina: String(resultado.totalConPropina),
       vuelto: resultado.vuelto,
       monto_recibido: resultado.montoRecibido,
+      estado_pago: resultado.estadoPago,
+      saldo_pendiente: resultado.saldoPendiente,
       numero_factura: resultado.pedido.numero_orden,
       factura: null,
-      detalle_pagos: body.detalle_pagos || [],
+      detalle_pagos: JSON.parse(resultado.detallePagos),
       pedidos: [resultado.pedido],
     };
   }
@@ -772,7 +888,7 @@ export class PedidosService {
           numero_orden: p.numero_orden,
           mesa_numero: p.mesa_numero,
           mesero_nombre: p.mesero_nombre,
-          estado: p.estado,
+          estado: p.estado, referencia: p.referencia || null,
           items: p.items,
           total: String(p.total),
           metodo_pago: p.metodo_pago,
@@ -925,11 +1041,6 @@ export class PedidosService {
 
   /** La propina la decide quien cobra, pero nunca puede ser negativa. */
   private normalizarPropina(valor: unknown): number {
-    const n = Math.round(Number(valor));
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  }
-
-  private normalizarMontoRecibido(valor: unknown): number {
     const n = Math.round(Number(valor));
     return Number.isFinite(n) && n > 0 ? n : 0;
   }

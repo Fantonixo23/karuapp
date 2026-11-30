@@ -79,12 +79,12 @@ export default function Caja() {
   const [mesaSeleccionada, setMesaSeleccionada] = useState(null)
   const [pedidosMesa, setPedidosMesa] = useState([])
   const [cargando, setCargando] = useState(false)
-  const [metodoPago, setMetodoPago] = useState('efectivo')
+  const [pagosCaja, setPagosCaja] = useState([{ metodo_pago: 'efectivo', monto: '', monto_recibido: '', referencia: '' }])
+  const [idempotencyKey, setIdempotencyKey] = useState('')
   const [propina, setPropina] = useState(0)
   const [propinaCustom, setPropinaCustom] = useState('')
   const [modalCobrar, setModalCobrar] = useState(false)
   const [modalConfirmarCobro, setModalConfirmarCobro] = useState(false)
-  const [comprobanteNro, setComprobanteNro] = useState('')
   const [clienteDatos, setClienteDatos] = useState({ nombre: '', ruc: '', tipo: 'consumidor' })
   const [rucResults, setRucResults] = useState([])
   const [rucSearching, setRucSearching] = useState(false)
@@ -192,7 +192,6 @@ export default function Caja() {
   const [empresa, setEmpresa] = useState({ nombre: '', ruc: '', direccion: '', telefono: '', timbrado: '', establecimiento: '001' })
   const [metodosApi, setMetodosApi] = useState([])
   const [vuelto, setVuelto] = useState(0)
-  const [montoRecibido, setMontoRecibido] = useState('')
   const [entregando, setEntregando] = useState({})
 
   // Ingreso / Retiro
@@ -280,7 +279,7 @@ export default function Caja() {
       const dataMesas = await resMesas.json()
       if (dataMesas.success) setMesas(dataMesas.mesas || [])
       const dataMetodos = await resMetodos.json()
-      if (dataMetodos.success) setMetodosApi(dataMetodos.metodos || [])
+      if (dataMetodos.success) setMetodosApi(dataMetodos.metodos_pago || [])
       const dataDelivery = await resDelivery.json()
       if (dataDelivery.success) setDeliveryPedidos(dataDelivery.pedidos || [])
       const dataAutoservicio = await resAutoservicio.json()
@@ -344,23 +343,63 @@ export default function Caja() {
 
   const totalConPropina = calcularTotal() + calcularPropina()
 
+  const metodoPago = pagosCaja[0]?.metodo_pago || 'efectivo'
+  const totalPagosCaja = () => pagosCaja.reduce((sum, p) => sum + (Math.round(Number(p.monto)) || 0), 0)
+  const infoMetodo = (nombre) => metodosApi.find((m) => m.nombre === nombre || m.etiqueta === nombre || m.codigo === nombre)
+  const esEfectivo = (nombre) => {
+    const m = infoMetodo(nombre)
+    return Boolean(m?.es_efectivo || m?.tipo === 'efectivo' || String(nombre).toLowerCase() === 'efectivo')
+  }
+  const requiereReferencia = (nombre) => {
+    const m = infoMetodo(nombre)
+    return Boolean(m?.requiere_verificacion || ['transferencia', 'qr', 'electronico'].includes(String(nombre).toLowerCase()))
+  }
+  const iniciarPagos = (total = 0) => {
+    const monto = Math.round(Number(total) || 0)
+    setPagosCaja([{ metodo_pago: 'efectivo', monto: String(monto), monto_recibido: String(monto), referencia: '' }])
+    setVuelto(0)
+    setIdempotencyKey('')
+  }
+  const cambiarPago = (idx, key, value) => {
+    setPagosCaja((prev) => prev.map((p, i) => (i === idx ? { ...p, [key]: value } : p)))
+  }
+  const agregarPago = () => {
+    const restante = Math.max(0, Math.round(totalConPropina) - totalPagosCaja())
+    const siguiente = metodosApi.find((m) => m.activo && !esEfectivo(m.nombre))?.nombre || 'tarjeta_credito'
+    setPagosCaja((prev) => [...prev, { metodo_pago: siguiente, monto: String(restante), monto_recibido: '', referencia: '' }])
+  }
+  const quitarPago = (idx) => {
+    setPagosCaja((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev))
+  }
+  const nuevaClaveIdempotencia = () => `${Date.now()}-${Math.floor(Math.random() * 1000000)}`
+  const hayErrorPagos = () => {
+    const total = Math.round(totalConPropina)
+    if (totalPagosCaja() !== total) return `La suma de los pagos debe ser ${formatGuarani(total)}`
+    for (const p of pagosCaja) {
+      const monto = Math.round(Number(p.monto) || 0)
+      if (monto <= 0) return 'Cada método debe tener un monto mayor a 0'
+      if (esEfectivo(p.metodo_pago) && (Number(p.monto_recibido) || 0) < monto) return 'El monto recibido en efectivo no puede ser menor al importe'
+      if (requiereReferencia(p.metodo_pago) && !String(p.referencia || '').trim()) return `Ingrese la referencia de ${p.metodo_pago}`
+    }
+    return ''
+  }
+
   // ====================== SELECCIONAR MESA Y COBRAR ======================
 
   const seleccionarMesa = async (mesa) => {
     setMesaSeleccionada(mesa)
-    setMetodoPago('efectivo')
     setPropina(0)
     setPropinaCustom('')
-    setVuelto(0)
-    setMontoRecibido('')
     setDeliveryPedidoSeleccionado(null)
     setGenerarFactura(false)
     setClienteDatos({ nombre: '', ruc: '', tipo: 'consumidor' })
-    setComprobanteNro('')
+    iniciarPagos(0)
     try {
       const res = await fetch(`${API_URL}/pedidos/mesa/${mesa.id}`)
       const data = await res.json()
-      setPedidosMesa(data.pedidos || [])
+      const pedidos = data.pedidos || []
+      setPedidosMesa(pedidos)
+      iniciarPagos(pedidos.reduce((sum, p) => sum + Number(p.total || 0), 0))
       setModalCobrar(true)
     } catch {}
   }
@@ -370,14 +409,11 @@ export default function Caja() {
     setMesaSeleccionada(null)
     setDeliveryPedidoSeleccionado(null)
     setPedidosMesa([pedido])
-    setMetodoPago('efectivo')
     setPropina(0)
     setPropinaCustom('')
-    setVuelto(0)
-    setMontoRecibido('')
     setGenerarFactura(false)
     setClienteDatos({ nombre: '', ruc: '', tipo: 'consumidor' })
-    setComprobanteNro('')
+    iniciarPagos(pedido.total || 0)
     setModalCobrar(true)
   }
 
@@ -403,23 +439,31 @@ export default function Caja() {
     const esDelivery = !!deliveryPedidoSeleccionado
     const esAutoservicio = !!autoservicioPedidoSeleccionado
     if (cargando || (!mesaSeleccionada && !esDelivery && !esAutoservicio)) return
-    if (metodoPago === 'efectivo' && (!montoRecibido || parseFloat(montoRecibido) < 1)) { alert('El monto recibido debe ser mayor a 0'); return }
-    if (metodoPago === 'transferencia' && !comprobanteNro) { alert('Ingrese el N° de comprobante de la transferencia'); return }
+    const errorPagos = hayErrorPagos()
+    if (errorPagos) { alert(errorPagos); return }
 
     setCargando(true)
+    const pagos = pagosCaja.map((p) => ({
+      metodo_pago: p.metodo_pago,
+      monto: Math.round(Number(p.monto) || 0),
+      monto_recibido: esEfectivo(p.metodo_pago) ? Math.round(Number(p.monto_recibido) || 0) : 0,
+      referencia: String(p.referencia || '').trim(),
+    }))
+    const clave = idempotencyKey || nuevaClaveIdempotencia()
+    setIdempotencyKey(clave)
     const body = {
-      metodo_pago: metodoPago,
+      metodo_pago: pagos[0].metodo_pago,
+      pagos,
+      idempotency_key: clave,
       propina: calcularPropina(),
       tipo_iva: tipoIva,
       cliente_tipo: clienteDatos.tipo,
       cliente_ruc: clienteDatos.ruc || '44444444-7',
       cliente_nombre: clienteDatos.nombre || 'Consumidor Final',
       generar_factura: generarFactura,
-      monto_recibido: metodoPago === 'efectivo' ? parseFloat(montoRecibido) || 0 : 0,
+      monto_recibido: pagos.filter((p) => esEfectivo(p.metodo_pago)).reduce((sum, p) => sum + p.monto_recibido, 0),
+      comprobante_nro: pagos.find((p) => String(p.metodo_pago).toLowerCase() === 'transferencia')?.referencia || '',
       usuario_id: session?.usuario_id,
-    }
-    if (metodoPago === 'transferencia') {
-      body.comprobante_nro = comprobanteNro
     }
 
     try {
@@ -465,7 +509,7 @@ export default function Caja() {
         fecha: new Date(), items: itemsCompletos,
         total: totalFinal,
         detalle_pagos: data.detalle_pagos || [],
-        metodo_pago: metodoPago,
+        metodo_pago: data.detalle_pagos?.[0]?.metodo_pago || data.metodo_pago || metodoPago,
         tipo_iva: tipoIva,
         propina: calcularPropina(),
         mesa: esDelivery ? 'Delivery' : esAutoservicio ? 'Autoservicio' : mesaSeleccionada.numero, delivery: esDelivery, vuelto: data.vuelto || 0,
@@ -646,6 +690,17 @@ export default function Caja() {
             <p style={{ color: '#F48FB1', fontSize: '18px', fontWeight: '700', margin: 0 }}>{formatGuarani(sTotales.propinas || 0)}</p>
           </div>
         </div>
+        {Object.values(sTotales.detalle_metodos || {}).length > 0 && (
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
+            {Object.values(sTotales.detalle_metodos || {}).map((m) => (
+              <div key={m.metodo} style={{ ...st.card, padding: '8px 12px', minWidth: '130px' }}>
+                <p style={{ color: 'var(--k-text-secondary)', fontSize: '11px', margin: '0 0 2px' }}>{m.etiqueta || m.metodo}</p>
+                <p style={{ color: 'var(--k-text)', fontSize: '14px', fontWeight: '700', margin: 0 }}>{formatGuarani(m.total || 0)}</p>
+                <p style={{ color: 'var(--k-text-secondary)', fontSize: '10px', margin: '2px 0 0' }}>{m.cantidad || 0} cobros</p>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* BOTONES ACCION */}
         <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
@@ -768,7 +823,7 @@ export default function Caja() {
                       setDeliveryPedidos(prev => prev.map(p => p.id === pedido.id ? { ...p, estado: 'entregado' } : p))
                     } catch (e) { console.error('Error:', e) }
                   }
-                  setDeliveryPedidoSeleccionado(pedido); setMesaSeleccionada(null); setPedidosMesa([pedido]); setModalCobrar(true); setMetodoPago('efectivo'); setPropina(0); setPropinaCustom(''); setVuelto(0); setMontoRecibido(''); setGenerarFactura(false); setClienteDatos({ nombre: pedido.cliente_nombre || '', ruc: pedido.cliente_ruc || '', tipo: pedido.cliente_ruc ? 'factura' : 'consumidor' }); setComprobanteNro('')
+                  setDeliveryPedidoSeleccionado(pedido); setMesaSeleccionada(null); setAutoservicioPedidoSeleccionado(null); setPedidosMesa([pedido]); setPropina(0); setPropinaCustom(''); setGenerarFactura(false); setClienteDatos({ nombre: pedido.cliente_nombre || '', ruc: pedido.cliente_ruc || '', tipo: pedido.cliente_ruc ? 'factura' : 'consumidor' }); iniciarPagos(pedido.total || 0); setModalCobrar(true)
                 }} style={{
                   animationDelay: `${i * 0.05}s`, cursor: 'pointer',
                   ...st.card, border: `2px solid ${pedido.estado === 'listo' ? '#22C55E' : '#E53935'}`, transition: 'transform 0.2s',
@@ -938,56 +993,71 @@ export default function Caja() {
 
             {/* Métodos de Pago */}
             <div style={{ marginBottom: '16px' }}>
-              <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', fontWeight: '600', margin: '0 0 8px' }}>Método de Pago</p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {metodosApi.filter(m => m.activo).map(m => (
-                  <button key={m.nombre} onClick={() => { setMetodoPago(m.nombre); setComprobanteNro('') }}
-                    style={{
-                      padding: '10px 16px', border: metodoPago === m.nombre ? '2px solid ' + m.color: '2px solid transparent',
-                      borderRadius: '12px', background: metodoPago === m.nombre ? ('#3a3a3a') : ('#2a2a2a'),
-                      cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', color: metodoPago === m.nombre ? m.color : ('#ccc'), fontWeight: metodoPago === m.nombre ? '700' : '400',
-                    }}>
-                    <span className="material-icons" style={{ fontSize: '20px' }}>{m.icono || 'payments'}</span>
-                    <span style={{ fontSize: '13px' }}>{m.etiqueta}</span>
-                  </button>
-                ))}
+              <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', fontWeight: '600', margin: '0 0 8px' }}>Métodos de Pago</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {pagosCaja.map((pago, i) => {
+                  const efectivo = esEfectivo(pago.metodo_pago)
+                  const recibido = Math.round(Number(pago.monto_recibido) || 0)
+                  const monto = Math.round(Number(pago.monto) || 0)
+                  return (
+                    <div key={i} style={{ padding: '12px', background: 'var(--k-surface-2)', borderRadius: '10px', border: '1px solid var(--k-border)' }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <select value={pago.metodo_pago} onChange={e => cambiarPago(i, 'metodo_pago', e.target.value)}
+                          style={{ ...st.input, fontSize: '13px', flex: 1, minWidth: '150px' }}>
+                          {metodosApi.filter(m => m.activo).map(m => (
+                            <option key={m.nombre} value={m.nombre}>{m.etiqueta}</option>
+                          ))}
+                        </select>
+                        {pagosCaja.length > 1 && (
+                          <button onClick={() => quitarPago(i)} className="material-icons"
+                            style={{ background: 'transparent', border: 'none', color: 'var(--k-primary)', cursor: 'pointer', fontSize: '20px' }}>close</button>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                        <div style={{ flex: 1, minWidth: '120px' }}>
+                          <label style={{ fontSize: '11px', color: 'var(--k-text-secondary)', display: 'block', marginBottom: '4px' }}>Importe</label>
+                          <input type="text" inputMode="numeric" placeholder="0" value={formatearNumero(pago.monto)}
+                            onChange={handleMontoChange(v => cambiarPago(i, 'monto', v))}
+                            style={{ ...st.input, fontSize: '16px', fontWeight: '700', textAlign: 'center', padding: '10px' }} />
+                        </div>
+                        {efectivo && (
+                          <div style={{ flex: 1, minWidth: '120px' }}>
+                            <label style={{ fontSize: '11px', color: 'var(--k-text-secondary)', display: 'block', marginBottom: '4px' }}>Recibido</label>
+                            <input type="text" inputMode="numeric" placeholder="0" value={formatearNumero(pago.monto_recibido)}
+                              onChange={handleMontoChange(v => cambiarPago(i, 'monto_recibido', v))}
+                              style={{ ...st.input, fontSize: '16px', fontWeight: '700', textAlign: 'center', padding: '10px' }} />
+                          </div>
+                        )}
+                      </div>
+                      {efectivo && recibido > 0 && (
+                        <p style={{ color: recibido >= monto ? 'var(--k-success)' : 'var(--k-primary)', fontSize: '12px', margin: '6px 0 0' }}>
+                          {recibido >= monto ? `Vuelto: ${formatGuarani(recibido - monto)}` : `Faltan: ${formatGuarani(monto - recibido)}`}
+                        </p>
+                      )}
+                      {requiereReferencia(pago.metodo_pago) && (
+                        <div style={{ marginTop: '8px' }}>
+                          <label style={{ fontSize: '11px', color: 'var(--k-text-secondary)', display: 'block', marginBottom: '4px' }}>
+                            Referencia / comprobante <span style={{ color: 'var(--k-primary)' }}>*</span>
+                          </label>
+                          <input type="text" placeholder="Ej: TRANS-123456" value={pago.referencia}
+                            onChange={e => cambiarPago(i, 'referencia', e.target.value)}
+                            style={{ ...st.input, fontSize: '13px' }} />
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+                <button onClick={agregarPago}
+                  style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--k-border)', background: 'transparent', color: 'var(--k-text)', cursor: 'pointer', fontSize: '12px' }}>
+                  + Agregar otro método
+                </button>
+                <span style={{ color: totalPagosCaja() === Math.round(totalConPropina) ? 'var(--k-success)' : 'var(--k-primary)', fontSize: '13px', fontWeight: '700' }}>
+                  Suma: {formatGuarani(totalPagosCaja())} / {formatGuarani(Math.round(totalConPropina))}
+                </span>
               </div>
             </div>
-
-            {/* Monto Recibido + Vuelto (solo efectivo) */}
-            {metodoPago === 'efectivo' && (
-              <div style={{ marginBottom: '16px' }}>
-                <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', fontWeight: '600', margin: '0 0 8px' }}>Monto Recibido</p>
-                <input type="text" inputMode="numeric" placeholder="Ingrese el monto recibido" value={formatearNumero(montoRecibido)}
-                  onChange={handleMontoChange(setMontoRecibido)}
-                  style={{ ...st.input, fontSize: '20px', fontWeight: '700', textAlign: 'center', padding: '14px' }} />
-                {parseFloat(montoRecibido) > 0 && (
-                  <div style={{ textAlign: 'center', marginTop: '8px' }}>
-                    {parseFloat(montoRecibido) >= totalConPropina ? (
-                      <p style={{ color: 'var(--k-success)', fontSize: '14px', fontWeight: '700' }}>
-                        Vuelto: {formatGuarani(parseFloat(montoRecibido) - totalConPropina)}
-                      </p>
-                    ) : (
-                      <p style={{ color: 'var(--k-primary)', fontSize: '14px', fontWeight: '600' }}>
-                        Faltan: {formatGuarani(totalConPropina - parseFloat(montoRecibido))}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Datos de pago Transferencia */}
-            {metodoPago === 'transferencia' && (
-              <div style={{ marginBottom: '16px', padding: '12px', background: 'var(--k-surface-2)', borderRadius: '10px' }}>
-                <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', fontWeight: '600', margin: '0 0 10px' }}>Datos de la transferencia</p>
-                <div>
-                  <label style={{ fontSize: '11px', color: 'var(--k-text-secondary)', display: 'block', marginBottom: '4px' }}>N° Comprobante <span style={{ color: 'var(--k-primary)' }}>*</span></label>
-                  <input type="text" placeholder="Ej: TRANS-123456" value={comprobanteNro} onChange={e => setComprobanteNro(e.target.value)}
-                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid var(--k-border)', fontSize: '13px', background: 'var(--k-surface-2)', color: 'var(--k-text-secondary)', boxSizing: 'border-box' }} />
-                </div>
-              </div>
-            )}
 
             {/* Propinas */}
             <div style={{ marginBottom: '16px' }}>
@@ -1054,8 +1124,9 @@ export default function Caja() {
                 setAutoservicioPedidoSeleccionado(null)
               }}
                 style={{ ...st.btn, background: 'var(--k-surface-2)', color: 'var(--k-text-secondary)', flex: 1 }}>Cancelar</button>
-              <button onClick={() => setModalConfirmarCobro(true)} disabled={cargando || (metodoPago === 'efectivo' && (!montoRecibido || parseFloat(montoRecibido) < 1)) || (metodoPago === 'transferencia' && !comprobanteNro)}
-                style={{ ...st.btnPrimary, flex: 2, opacity: (cargando || (metodoPago === 'efectivo' && (!montoRecibido || parseFloat(montoRecibido) < 1)) || (metodoPago === 'transferencia' && !comprobanteNro)) ? 0.5 : 1 }}>
+              <button onClick={() => { setIdempotencyKey(nuevaClaveIdempotencia()); setModalConfirmarCobro(true) }}
+                disabled={cargando || Boolean(hayErrorPagos())}
+                style={{ ...st.btnPrimary, flex: 2, opacity: (cargando || Boolean(hayErrorPagos())) ? 0.5 : 1 }}>
                 {cargando ? 'PROCESANDO...' : `COBRAR ${formatGuarani(totalConPropina)}`}
               </button>
             </div>
@@ -1077,11 +1148,16 @@ export default function Caja() {
                     : `Mesa ${mesaSeleccionada?.numero || ''}`}
               </p>
               <p style={{ color: 'var(--k-text-secondary)', fontSize: '14px', margin: '4px 0' }}>Total: <strong>{formatGuarani(totalConPropina)}</strong></p>
-              <p style={{ color: 'var(--k-text-secondary)', fontSize: '14px', margin: '4px 0' }}>Método: {metodosApi.find(m => m.nombre === metodoPago)?.etiqueta || metodoPago}</p>
-              {parseFloat(montoRecibido) > 0 && <p style={{ color: 'var(--k-success)', fontSize: '14px', margin: '4px 0' }}>Recibido: {formatGuarani(parseFloat(montoRecibido))}</p>}
-              {parseFloat(montoRecibido) > totalConPropina && (
+              {pagosCaja.map((pago, i) => (
+                <p key={i} style={{ color: 'var(--k-text-secondary)', fontSize: '14px', margin: '4px 0' }}>
+                  {metodosApi.find(m => m.nombre === pago.metodo_pago)?.etiqueta || pago.metodo_pago}: {formatGuarani(Number(pago.monto) || 0)}
+                  {esEfectivo(pago.metodo_pago) && Number(pago.monto_recibido) > 0 && ` (recibido ${formatGuarani(Number(pago.monto_recibido))})`}
+                  {pago.referencia && ` · ref. ${pago.referencia}`}
+                </p>
+              ))}
+              {pagosCaja.filter(p => esEfectivo(p.metodo_pago)).reduce((sum, p) => sum + (Number(p.monto_recibido) || 0), 0) > totalConPropina && (
                 <p style={{ color: 'var(--k-success)', fontSize: '16px', fontWeight: '700', margin: '4px 0', textAlign: 'center' }}>
-                  Vuelto a entregar: {formatGuarani(parseFloat(montoRecibido) - totalConPropina)}
+                  Vuelto a entregar: {formatGuarani(pagosCaja.filter(p => esEfectivo(p.metodo_pago)).reduce((sum, p) => sum + (Number(p.monto_recibido) || 0), 0) - totalConPropina)}
                 </p>
               )}
             </div>

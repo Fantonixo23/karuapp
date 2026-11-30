@@ -13,6 +13,7 @@ import Informes from './pages/Informes'
 import Productos from './pages/Productos'
 import Inventario from './pages/Inventario'
 import Configuracion from './pages/Configuracion'
+import MetodosPago from './pages/MetodosPago'
 import Login from './pages/Login'
 import AdminLogin from './admin/AdminLogin'
 import AdminDashboard from './admin/AdminDashboard'
@@ -107,6 +108,7 @@ export default function App() {
               <Route path="carta" element={<Carta />} />
               <Route path="autoservicio" element={<Autoservicio />} />
               <Route path="configuracion" element={<MobileGuard><Configuracion /></MobileGuard>} />
+              <Route path="metodos-pago" element={<RequireRole rol="administrador"><MobileGuard><MetodosPago /></MobileGuard></RequireRole>} />
               <Route path="funcionarios" element={<Funcionarios />} />
               <Route path="config" element={<Config />} />
               <Route path="mesero" element={<Mesero />} />

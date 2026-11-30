@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { claveDiaParaguay, inicioDiaParaguay, finDiaParaguay, rangoDiaParaguay } from '../common/fecha';
+import { PagosService } from '../pagos/pagos.service';
 
 // Una venta es dinero cobrado: `entregado` todavia no es plata en caja.
 const ESTADOS_VENTA = ['pagado'];
@@ -9,7 +10,10 @@ const escapeLike = (v: string) => `%${v.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 
 @Injectable()
 export class InformesService {
-  constructor(private db: DatabaseService) {}
+  constructor(
+    private db: DatabaseService,
+    private pagos: PagosService,
+  ) {}
 
   async ventasHoy(restauranteId: number) {
     const { hoy, manana } = rangoDiaParaguay();
@@ -199,44 +203,7 @@ export class InformesService {
   }
 
   async metodosPago(restauranteId: number, desde?: string, hasta?: string) {
-    const ref = inicioDiaParaguay();
-    const desdeDate = desde
-      ? inicioDiaParaguay(new Date(`${desde}T12:00:00Z`))
-      : new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 1, 3, 0, 0));
-    const hastaDate = hasta ? finDiaParaguay(new Date(`${hasta}T12:00:00Z`)) : new Date();
-
-    const pedidos = await this.db.run(async (db) =>
-      db
-        .selectFrom('pedidos')
-        .selectAll()
-        .where('restaurante_id', '=', restauranteId)
-        .where('estado', 'in', ESTADOS_VENTA)
-        .where('created_at', '>=', desdeDate)
-        .where('created_at', '<', hastaDate)
-        .execute(),
-    );
-
-    const resumen: Record<string, number> = {};
-    let totalGeneral = 0;
-    for (const p of pedidos) {
-      const mp = p.metodo_pago || 'efectivo';
-      resumen[mp] = (resumen[mp] || 0) + p.total;
-      totalGeneral += p.total;
-    }
-
-    const metodos = Object.entries(resumen).map(([metodo, total]) => ({
-      metodo,
-      total: String(total),
-      porcentaje: totalGeneral > 0 ? Math.round((total / totalGeneral) * 100) : 0,
-    }));
-
-    // El frontend lee `data.efectivo`, `data.tarjeta`, etc., asi que ademas del
-    // arreglo se expone el desglose plano por metodo.
-    return {
-      ...Object.fromEntries(Object.entries(resumen)),
-      metodos,
-      total_general: String(totalGeneral),
-    };
+    return this.pagos.resumenMetodosPago(restauranteId, desde, hasta);
   }
 
   async pedidosLista(restauranteId: number, filtros: any = {}) {

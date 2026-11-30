@@ -228,12 +228,25 @@ function buildTicketFactura(pedido, negocio, cliente, numero) {
   data += _divider()
   data += CMD.LEFT + CMD.BOLD_ON + 'TOTAL Gs:'.padEnd(width - 10 - CMD.LEFT.length) + _formatGuarani(total + propina) + CMD.BOLD_OFF + CMD.LF
 
-  if (pedido?.metodo_pago) {
-    const metodoLabels = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', qr: 'QR', mixto: 'Mixto' }
-    data += _row('Pago:', metodoLabels[pedido.metodo_pago] || pedido.metodo_pago)
-    if (pedido?.monto_recibido > 0) data += _row('Recibido:', _formatGuarani(pedido.monto_recibido))
-    if (pedido?.vuelto > 0) data += _bold('VUELTO: ' + _formatGuarani(pedido.vuelto))
+  const metodoLabels = {
+    efectivo: 'Efectivo', tarjeta: 'Tarjeta', tarjeta_credito: 'Tarjeta crédito', tarjeta_debito: 'Tarjeta débito',
+    transferencia: 'Transferencia', qr: 'QR', electronico: 'Dinero electrónico', otro: 'Otro', mixto: 'Mixto',
   }
+  const detallePagos = Array.isArray(pedido?.detalle_pagos) ? pedido.detalle_pagos : []
+  if (detallePagos.length > 0) {
+    data += _divider()
+    data += _boldCenter('FORMA DE PAGO')
+    detallePagos.forEach((p) => {
+      const clave = String(p.metodo || p.metodo_pago || pedido?.metodo_pago || '')
+      data += _row(metodoLabels[clave] || clave || 'Pago:', _formatGuarani(Number(p.monto_pyg || p.monto || 0)))
+      if (p.estado === 'pendiente_verificacion') data += _left('Pendiente de verificacion')
+      if (p.referencia) data += _row('Referencia:', _sanitize(p.referencia))
+    })
+  } else if (pedido?.metodo_pago) {
+    data += _row('Pago:', metodoLabels[pedido.metodo_pago] || pedido.metodo_pago)
+  }
+  if (pedido?.monto_recibido > 0) data += _row('Recibido:', _formatGuarani(pedido.monto_recibido))
+  if (pedido?.vuelto > 0) data += _bold('VUELTO: ' + _formatGuarani(pedido.vuelto))
 
   if (pedido?.qr_base64) {
     data += _divider()

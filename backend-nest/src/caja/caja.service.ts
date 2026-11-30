@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { countInt } from '../database/agg';
+import { JsonValue } from '../database/database.types';
 
 export interface MovCaja {
   id: number;
@@ -9,6 +10,7 @@ export interface MovCaja {
   monto_pyg: number;
   propina: number;
   vuelto: number;
+  detalle_pagos: JsonValue;
   motivo: string;
   pedido_numero: string | null;
   created_at: Date;
@@ -65,12 +67,13 @@ export class CajaService {
       if (!session) return null;
 
       const movimientos = await this.movimientosDeSesion(db, session.id);
-      return { session, movimientos };
+      const detalleMetodos = await this.detalleMetodosSesion(db, session.id);
+      return { session, movimientos, detalleMetodos };
     });
 
     if (!datos) return { success: true, session: null, message: 'No hay sesión de caja abierta' };
 
-    const totales = this.calcularTotales(datos.movimientos, datos.session.fondo_inicial);
+    const totales = this.calcularTotales(datos.movimientos, datos.session.fondo_inicial, datos.detalleMetodos);
 
     return {
       success: true,
@@ -86,6 +89,7 @@ export class CajaService {
           ventas_tarjeta: totales.ventasTarjeta,
           ventas_transferencia: totales.ventasTransferencia,
           ventas_qr: totales.ventasQr,
+          detalle_metodos: totales.detalleMetodos,
           total_general: totales.totalGeneral,
           propinas: totales.propinas,
           ingresos_extra: totales.ingresosExtra,
@@ -205,7 +209,8 @@ export class CajaService {
       }
 
       const movimientos = await this.movimientosDeSesion(tx, session.id);
-      const totales = this.calcularTotales(movimientos, session.fondo_inicial);
+      const detalleMetodos = await this.detalleMetodosSesion(tx, session.id);
+      const totales = this.calcularTotales(movimientos, session.fondo_inicial, detalleMetodos);
 
       const totalContado = (data.denominaciones || []).reduce((sum, d) => sum + d.valor * d.cantidad, 0);
       const diferencia = totalContado - totales.efectivoEsperado;
@@ -222,6 +227,7 @@ export class CajaService {
           total_ventas_tarjeta: totales.ventasTarjeta,
           total_ventas_transferencia: totales.ventasTransferencia,
           total_ventas_qr: totales.ventasQr,
+          detalle_metodos: JSON.stringify(detalleMetodos),
           total_ingresos_extra: totales.ingresosExtra,
           total_retiros: totales.retiros,
           total_propinas: totales.propinas,
@@ -282,6 +288,7 @@ export class CajaService {
         'caja_movimientos.monto_pyg',
         'caja_movimientos.propina',
         'caja_movimientos.vuelto',
+        'caja_movimientos.detalle_pagos',
         'caja_movimientos.motivo',
         'caja_movimientos.created_at',
         'pedidos.numero_orden as pedido_numero',
@@ -293,22 +300,57 @@ export class CajaService {
     return movs as unknown as MovCaja[];
   }
 
-  private calcularTotales(movs: MovCaja[], fondoInicial: number) {
-    const ventas = movs.filter((m) => m.tipo === 'venta');
-    const porMetodo = (metodo: string) => ventas.filter((m) => m.metodo_pago === metodo);
-    const monto = (arr: MovCaja[]) => arr.reduce((s, m) => s + Number(m.monto_pyg || 0), 0);
+  private async detalleMetodosSesion(db: any, sessionId: number) {
+    const filas = await db
+      .selectFrom('pagos')
+      .leftJoin('metodos_pago', 'metodos_pago.id', 'pagos.metodo_pago_id')
+      .select([
+        'pagos.metodo_pago',
+        'metodos_pago.etiqueta as metodo_etiqueta',
+        'metodos_pago.tipo as metodo_tipo',
+        (eb: any) => eb.fn.sum('pagos.monto_pyg').as('total'),
+        countInt('cantidad'),
+      ])
+      .where('pagos.session_id', '=', sessionId)
+      .where('pagos.tipo', '=', 'cobro')
+      .groupBy(['pagos.metodo_pago', 'metodos_pago.etiqueta', 'metodos_pago.tipo'])
+      .execute();
 
-    const ventasEfectivo = monto(porMetodo('efectivo'));
-    const ventasTarjeta = monto(porMetodo('tarjeta'));
-    const ventasTransferencia = monto(porMetodo('transferencia'));
-    const ventasQr = monto(porMetodo('qr'));
+    const detalle: Record<string, any> = {};
+    for (const fila of filas) {
+      const metodo = String(fila.metodo_pago || 'efectivo');
+      detalle[metodo] = {
+        metodo,
+        etiqueta: fila.metodo_etiqueta || metodo,
+        tipo: fila.metodo_tipo || 'otro',
+        total: Number(fila.total || 0),
+        cantidad: Number(fila.cantidad || 0),
+      };
+    }
+    return detalle;
+  }
+
+  private calcularTotales(movs: MovCaja[], fondoInicial: number, detalleMetodos: Record<string, any> = {}) {
+    const ventas = movs.filter((m) => m.tipo === 'venta');
+    const monto = (arr: MovCaja[]) => arr.reduce((s, m) => s + Number(m.monto_pyg || 0), 0);
     const totalVentas = monto(ventas);
+    const metodos = Object.values(detalleMetodos);
+    const totalPor = (predicado: (m: any) => boolean) =>
+      metodos.filter(predicado).reduce((s: number, m: any) => s + Number(m.total || 0), 0);
+
+    const ventasEfectivo = totalPor((m) => m.tipo === 'efectivo' || String(m.metodo).toLowerCase().includes('efectivo'));
+    const ventasTarjeta = totalPor((m) => String(m.tipo).startsWith('tarjeta') || String(m.metodo).toLowerCase().includes('tarjeta'));
+    const ventasTransferencia = totalPor((m) => m.tipo === 'transferencia' || String(m.metodo).toLowerCase().includes('transfer'));
+    const ventasQr = totalPor((m) => m.tipo === 'qr' || String(m.metodo).toLowerCase().includes('qr'));
+    const totalGeneral = metodos.length > 0 ? metodos.reduce((s: number, m: any) => s + Number(m.total || 0), 0) : totalVentas;
     const ingresosExtra = monto(movs.filter((m) => m.tipo === 'ingreso_extra'));
     const retiros = monto(movs.filter((m) => m.tipo === 'retiro'));
     const propinas = ventas.reduce((s, m) => s + Number(m.propina || 0), 0);
+    const reembolsosEfectivo = movs
+      .filter((m) => m.tipo === 'reembolso' && (m.metodo_pago === 'efectivo' || String(m.metodo_pago).toLowerCase().includes('efectivo')))
+      .reduce((s, m) => s + Number(m.monto_pyg || 0), 0);
 
-    const efectivoEsperado = fondoInicial + ventasEfectivo + ingresosExtra - retiros;
-    const totalGeneral = ventasEfectivo + ventasTarjeta + ventasTransferencia + ventasQr;
+    const efectivoEsperado = fondoInicial + ventasEfectivo + ingresosExtra - retiros - reembolsosEfectivo;
 
     return {
       totalPedidos: ventas.length,
@@ -321,7 +363,9 @@ export class CajaService {
       propinas,
       ingresosExtra,
       retiros,
+      reembolsosEfectivo,
       efectivoEsperado,
+      detalleMetodos,
     };
   }
 

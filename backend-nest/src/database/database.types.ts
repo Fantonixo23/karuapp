@@ -126,6 +126,7 @@ export interface DB {
     generar_comanda: ColumnType<boolean, boolean | undefined, boolean>;
     generar_factura: ColumnType<boolean, boolean | undefined, boolean>;
     tipo_iva: ColumnType<number, number | undefined, number>;
+    estado_pago: ColumnType<string, string | undefined, string>;
     motivo_cancelacion: string | null;
     cancelado_en_estado: string | null;
     created_at: Timestamp;
@@ -203,6 +204,18 @@ export interface DB {
     color: ColumnType<string, string | undefined, string>;
     activo: ColumnType<boolean, boolean | undefined, boolean>;
     orden: ColumnType<number, number | undefined, number>;
+    codigo: string | null;
+    tipo: ColumnType<string, string | undefined, string>;
+    descripcion: ColumnType<string, string | undefined, string>;
+    instrucciones: ColumnType<string, string | undefined, string>;
+    datos_config: Json;
+    requiere_verificacion: ColumnType<boolean, boolean | undefined, boolean>;
+    disponible_interno: ColumnType<boolean, boolean | undefined, boolean>;
+    disponible_online: ColumnType<boolean, boolean | undefined, boolean>;
+    es_efectivo: ColumnType<boolean, boolean | undefined, boolean>;
+    permite_vuelto: ColumnType<boolean, boolean | undefined, boolean>;
+    created_at: Timestamp;
+    updated_at: Timestamp;
   };
 
   caja_sesiones: {
@@ -228,6 +241,7 @@ export interface DB {
     moneda: ColumnType<string, string | undefined, string>;
     monto_pyg: number;
     pedido_id: number | null;
+    pago_id: number | null;
     detalle_pagos: Json | null;
     motivo: ColumnType<string, string | undefined, string>;
     usuario_id: number | null;
@@ -256,6 +270,7 @@ export interface DB {
     diferencia: ColumnType<number, number | undefined, number>;
     tipo_diferencia: ColumnType<string, string | undefined, string>;
     observaciones: ColumnType<string, string | undefined, string>;
+    detalle_metodos: Json;
     created_at: Timestamp;
   };
 
@@ -279,6 +294,47 @@ export interface DB {
     cantidad: number;
     motivo: string | null;
     notas: string | null;
+    created_at: Timestamp;
+  };
+
+  pagos: {
+    id: ColumnType<number, number | undefined, number>;
+    restaurante_id: number;
+    pedido_id: number;
+    session_id: number | null;
+    movimiento_id: number | null;
+    metodo_pago_id: number | null;
+    metodo_pago: string;
+    tipo: ColumnType<string, string | undefined, string>;
+    monto: number;
+    moneda: ColumnType<string, string | undefined, string>;
+    monto_pyg: number;
+    estado: ColumnType<string, string | undefined, string>;
+    monto_recibido: ColumnType<number, number | undefined, number>;
+    vuelto: ColumnType<number, number | undefined, number>;
+    referencia: ColumnType<string, string | undefined, string>;
+    terminal: ColumnType<string, string | undefined, string>;
+    proveedor: ColumnType<string, string | undefined, string>;
+    operador_id: number | null;
+    verificado_por: number | null;
+    verificado_en: NullableTimestamp;
+    observaciones: ColumnType<string, string | undefined, string>;
+    datos: Json;
+    idempotency_key: string | null;
+    pago_original_id: number | null;
+    created_at: Timestamp;
+    updated_at: Timestamp;
+  };
+
+  pago_historial: {
+    id: ColumnType<number, number | undefined, number>;
+    restaurante_id: number;
+    pago_id: number;
+    estado_anterior: string | null;
+    estado_nuevo: string;
+    monto: number | null;
+    operador_id: number | null;
+    observacion: ColumnType<string, string | undefined, string>;
     created_at: Timestamp;
   };
 

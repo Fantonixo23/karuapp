@@ -29,13 +29,6 @@ const DEPARTAMENTOS = {
   '18': { nombre: 'Alto Paraguay', ciudades: { '1': 'FUERTE OLIMPO' } },
 }
 
-const ICONOS_DISPONIBLES = [
-  'payments', 'credit_card', 'account_balance', 'qr_code', 'qr_code_scanner',
-  'wallet', 'money', 'receipt', 'currency_exchange', 'paid',
-  'smartphone', 'phone_iphone', 'tap_and_play', 'contactless',
-  'check_circle', 'done_all', 'shopping_cart', 'point_of_sale'
-]
-
 export default function Configuracion() {
   const darkMode = useStore((state) => state.darkMode)
   const toggleDarkMode = useStore((state) => state.toggleDarkMode)
@@ -59,12 +52,6 @@ export default function Configuracion() {
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
 
-  const [metodos, setMetodos] = useState([])
-  const [metodoForm, setMetodoForm] = useState({ nombre: '', etiqueta: '', icono: 'payments', color: 'var(--k-success)', activo: true, orden: 0 })
-  const [editMetodoId, setEditMetodoId] = useState(null)
-  const [showMetodoModal, setShowMetodoModal] = useState(false)
-  const [metodoMsg, setMetodoMsg] = useState('')
-
   const [logoPreview, setLogoPreview] = useState(() => localStorage.getItem('pipper_logo_base64') || '')
   const logoInputRef = useRef(null)
   const [printerName, setPrinterName] = useState(() => localStorage.getItem('pipper_printer_name') || localStorage.getItem('qz_printer_name') || '')
@@ -76,72 +63,7 @@ export default function Configuracion() {
 
   useEffect(() => {
     cargarDatos()
-    cargarMetodos()
   }, [])
-
-  const cargarMetodos = async () => {
-    try {
-      const res = await fetch(`${API_URL}/facturacion/metodos-pago`)
-      const data = await res.json()
-      if (data.success) setMetodos(data.metodos || [])
-    } catch {}
-  }
-
-  const abrirMetodoModal = (metodo = null) => {
-    if (metodo) {
-      setMetodoForm({
-        nombre: metodo.nombre,
-        etiqueta: metodo.etiqueta,
-        icono: metodo.icono,
-        color: metodo.color,
-        activo: metodo.activo,
-        orden: metodo.orden
-      })
-      setEditMetodoId(metodo.id)
-    } else {
-      setMetodoForm({ nombre: '', etiqueta: '', icono: 'payments', color: 'var(--k-success)', activo: true, orden: metodos.length + 1 })
-      setEditMetodoId(null)
-    }
-    setMetodoMsg('')
-    setShowMetodoModal(true)
-  }
-
-  const guardarMetodo = async () => {
-    if (!metodoForm.nombre || !metodoForm.etiqueta) {
-      setMetodoMsg('Nombre y etiqueta son requeridos')
-      return
-    }
-    try {
-      const url = editMetodoId
-        ? `${API_URL}/facturacion/metodos-pago/${editMetodoId}/editar`
-        : `${API_URL}/facturacion/metodos-pago/crear`
-      const res = await fetch(url, {
-        method: editMetodoId ? 'PUT' : 'POST',
-        body: JSON.stringify(metodoForm)
-      })
-      const data = await res.json()
-      if (data.success) {
-        setShowMetodoModal(false)
-        setMetodoMsg('')
-        cargarMetodos()
-      } else {
-        setMetodoMsg(data.error || 'Error al guardar')
-      }
-    } catch {
-      setMetodoMsg('Error de conexión')
-    }
-  }
-
-  const eliminarMetodo = async (id) => {
-    if (!confirm('Eliminar este metodo de pago?')) return
-    try {
-      const res = await fetch(`${API_URL}/facturacion/metodos-pago/${id}/eliminar`, { method: 'DELETE' })
-      const data = await res.json()
-      if (data.success) {
-        cargarMetodos()
-      }
-    } catch {}
-  }
 
   const cargarDatos = async () => {
     try {
@@ -316,45 +238,16 @@ export default function Configuracion() {
           </div>
         </div>
 
-        {/* MÉTODOS DE PAGO */}
         <div style={s.card(darkMode)} className="animate">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <h2 style={s.cardTitle(darkMode)}>Metodos de Pago</h2>
-            <button onClick={() => abrirMetodoModal(null)} style={{
-              padding: '8px 16px', border: 'none', borderRadius: '8px',
-              background: 'var(--k-success)', color: 'var(--k-text)', fontWeight: '700', fontSize: '13px', cursor: 'pointer'
-            }}>+ Agregar</button>
-          </div>
-          <p style={s.subtitle(darkMode)}>Estos metodos aparecen al cobrar en Caja</p>
-
-          {metodos.length === 0 ? (
-            <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', textAlign: 'center', padding: '20px' }}>No hay metodos de pago configurados</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {metodos.map((m) => (
-                <div key={m.id} style={{
-                  display: 'flex', alignItems: 'center', gap: '12px',
-                  padding: '10px 14px', borderRadius: '10px',
-                  background: 'var(--k-surface)', border: '1px solid var(--k-border)',
-                  opacity: m.activo ? 1 : 0.5
-                }}>
-                  <span className="material-icons" style={{ color: m.color, fontSize: '24px' }}>{m.icono}</span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--k-text-secondary)' }}>{m.etiqueta}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)' }}>/{m.nombre} - Orden {m.orden}</div>
-                  </div>
-                  <button onClick={() => abrirMetodoModal(m)} style={{
-                    padding: '6px 10px', border: '2px solid var(--k-border)', borderRadius: '8px',
-                    background: 'var(--k-surface)', cursor: 'pointer', fontSize: '12px', color: 'var(--k-text-secondary)'
-                  }}>Editar</button>
-                  <button onClick={() => eliminarMetodo(m.id)} style={{
-                    padding: '6px 10px', border: '2px solid var(--k-primary)', borderRadius: '8px',
-                    background: 'var(--k-surface)', cursor: 'pointer', fontSize: '12px', color: 'var(--k-primary)'
-                  }}>Eliminar</button>
-                </div>
-              ))}
-            </div>
-          )}
+          <h2 style={s.cardTitle(darkMode)}>Métodos de pago</h2>
+          <p style={s.subtitle(darkMode)}>Configurá efectivo, tarjetas, transferencias, QR y registros de cobro.</p>
+          <Link to="/app/metodos-pago" style={{
+            display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '10px', padding: '10px 16px',
+            borderRadius: '10px', background: 'linear-gradient(135deg, #E53935, #F57C00)',
+            color: 'var(--k-text)', fontWeight: '700', fontSize: '13px', textDecoration: 'none'
+          }}>
+            <span className="material-icons" style={{ fontSize: '18px' }}>payments</span> Abrir configuración
+          </Link>
         </div>
 
         {/* MODULOS VISIBLES */}
@@ -629,100 +522,6 @@ export default function Configuracion() {
             </button>
           </div>
         </div>
-
-        {/* MODAL MÉTODO DE PAGO */}
-        {showMetodoModal && (
-          <div style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.8)', zIndex: 300,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            backdropFilter: 'blur(10px)'
-          }}>
-            <div style={{
-              background: 'var(--k-surface)', borderRadius: '14px', width: '92%', maxWidth: '450px',
-              maxHeight: '85vh', overflow: 'auto', padding: '24px'
-            }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '18px', fontWeight: '700', color: 'var(--k-text-secondary)' }}>
-                {editMetodoId ? 'Editar Metodo' : 'Nuevo Metodo de Pago'}
-              </h3>
-
-              {metodoMsg && (
-                <p style={{ color: 'var(--k-primary)', fontSize: '12px', marginBottom: '12px', background: 'rgba(229,57,53,0.1)', padding: '8px', borderRadius: '8px' }}>
-                  {metodoMsg}
-                </p>
-              )}
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Nombre (clave)</label>
-                <input type="text" value={metodoForm.nombre} onChange={e => setMetodoForm({ ...metodoForm, nombre: e.target.value })}
-                  placeholder="efectivo, qr, etc." style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '2px solid var(--k-border)', fontSize: '14px', boxSizing: 'border-box' }} />
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Etiqueta (visible)</label>
-                <input type="text" value={metodoForm.etiqueta} onChange={e => setMetodoForm({ ...metodoForm, etiqueta: e.target.value })}
-                  placeholder="Efectivo, QR, etc." style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '2px solid var(--k-border)', fontSize: '14px', boxSizing: 'border-box' }} />
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Icono</label>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {ICONOS_DISPONIBLES.map(ic => (
-                    <button key={ic} onClick={() => setMetodoForm({ ...metodoForm, icono: ic })} style={{
-                      padding: '8px', borderRadius: '8px',
-                      border: `2px solid ${metodoForm.icono === ic ? '#E53935' : '#ddd'}`,
-                      background: metodoForm.icono === ic ? 'rgba(229,57,53,0.1)' : 'white',
-                      cursor: 'pointer'
-                    }}>
-                      <span className="material-icons" style={{ fontSize: '20px', color: metodoForm.icono === ic ? '#E53935' : '#666' }}>{ic}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Color</label>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <input type="color" value={metodoForm.color} onChange={e => setMetodoForm({ ...metodoForm, color: e.target.value })}
-                    style={{ width: '48px', height: '40px', border: 'none', borderRadius: '8px', cursor: 'pointer', padding: 0 }} />
-                  <input type="text" value={metodoForm.color} onChange={e => setMetodoForm({ ...metodoForm, color: e.target.value })}
-                    style={{ flex: 1, padding: '10px 12px', borderRadius: '8px', border: '2px solid var(--k-border)', fontSize: '14px', fontFamily: 'monospace' }} />
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '8px',
-                    background: metodoForm.color,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <span className="material-icons" style={{ color: 'var(--k-text)', fontSize: '18px' }}>{metodoForm.icono}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Orden</label>
-                <input type="number" value={metodoForm.orden} onChange={e => setMetodoForm({ ...metodoForm, orden: Number(e.target.value) })}
-                  min={0} max={99} style={{ width: '80px', padding: '10px 12px', borderRadius: '8px', border: '2px solid var(--k-border)', fontSize: '14px' }} />
-              </div>
-
-              <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <input type="checkbox" checked={metodoForm.activo} onChange={e => setMetodoForm({ ...metodoForm, activo: e.target.checked })}
-                  id="metodo-activo" style={{ width: '18px', height: '18px' }} />
-                <label htmlFor="metodo-activo" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--k-text-secondary)' }}>Activo</label>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button onClick={() => setShowMetodoModal(false)} style={{
-                  flex: 1, padding: '12px', border: 'none', borderRadius: '10px',
-                  background: '#ccc', color: 'var(--k-text-secondary)', fontWeight: '600', cursor: 'pointer'
-                }}>Cancelar</button>
-                <button onClick={guardarMetodo} style={{
-                  flex: 1, padding: '12px', border: 'none', borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #E53935, #F57C00)', color: 'var(--k-text)',
-                  fontWeight: '700', cursor: 'pointer'
-                }}>{editMetodoId ? 'Guardar' : 'Crear'}</button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {mensaje && (
           <div style={{
