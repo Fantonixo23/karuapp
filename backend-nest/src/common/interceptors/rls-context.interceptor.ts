@@ -13,16 +13,27 @@ export class RlsContextInterceptor implements NestInterceptor {
     const isSuperadmin = request.user?.rol === 'superadmin';
 
     if (!restauranteId) {
-      const slug = this.extraerSlug(request);
-      if (slug) {
-        try {
-          const restaurante = await this.db.raw
+      const tenant = this.extraerTenant(request);
+      try {
+        let restaurante: { id: number } | null | undefined = null;
+        if (tenant.id) {
+          restaurante = await this.db.raw
             .selectFrom('restaurantes')
             .select('id')
-            .where('slug', '=', slug)
+            .where('id', '=', tenant.id)
             .executeTakeFirst();
-          if (restaurante) restauranteId = restaurante.id;
-        } catch {}
+        }
+        if (!restaurante && tenant.slug) {
+          restaurante = await this.db.raw
+            .selectFrom('restaurantes')
+            .select('id')
+            .where('slug', '=', tenant.slug)
+            .executeTakeFirst();
+        }
+        if (restaurante) restauranteId = restaurante.id;
+      } catch {}
+      if (restauranteId && request.user) {
+        request.user = { ...request.user, restauranteId };
       }
     }
 
@@ -37,14 +48,29 @@ export class RlsContextInterceptor implements NestInterceptor {
     });
   }
 
-  private extraerSlug(request: any): string | null {
-    return (
-      request.headers['x-restaurant-slug'] ||
-      request.query?.restaurante ||
-      request.body?.restaurante_slug ||
-      request.body?.restauranteSlug ||
-      request.body?.restaurante ||
-      null
-    );
+  private extraerTenant(request: any): { id: number | null; slug: string | null } {
+    const headers = request.headers || {};
+    const query = request.query || {};
+    const body = request.body || {};
+
+    const idBruto =
+      headers['x-restaurante-id'] ??
+      query.restaurante_id ??
+      query.restauranteId ??
+      body.restaurante_id ??
+      body.restauranteId;
+    const idNumero = Number(idBruto);
+
+    const slugBruto =
+      headers['x-restaurant-slug'] ??
+      query.restaurante ??
+      body.restaurante_slug ??
+      body.restauranteSlug ??
+      body.restaurante;
+
+    return {
+      id: Number.isInteger(idNumero) && idNumero > 0 ? idNumero : null,
+      slug: slugBruto ? String(slugBruto) : null,
+    };
   }
 }

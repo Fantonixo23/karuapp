@@ -66,6 +66,8 @@ export default function Caja() {
   const toggleDarkMode = useStore((s) => s.toggleDarkMode)
   const initDarkMode = useStore((s) => s.initDarkMode)
   const isMobile = useStore((s) => s.isMobile)
+  const user = useStore((s) => s.user)
+  const setUser = useStore((s) => s.setUser)
 
   const [hora, setHora] = useState(new Date())
 
@@ -82,6 +84,8 @@ export default function Caja() {
   const [loadingSession, setLoadingSession] = useState(true)
   const [showApertura, setShowApertura] = useState(false)
   const [fondoInicial, setFondoInicial] = useState('')
+  const [restaurantesAdmin, setRestaurantesAdmin] = useState([])
+  const [restauranteSlug, setRestauranteSlug] = useState(user?.restauranteSlug || '')
 
 
   // Mesas & cobro
@@ -240,6 +244,24 @@ export default function Caja() {
   const fechaStr = hora.toLocaleDateString('es-PY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const horaStr = hora.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit' })
 
+  const seleccionarRestauranteAdmin = (slug) => {
+    setRestauranteSlug(slug)
+    if (user) setUser({ ...user, restauranteSlug: slug })
+  }
+
+  const cargarRestaurantesAdmin = async () => {
+    if (user?.rol !== 'superadmin') return
+    try {
+      const res = await fetch(`${API_URL}/admin/restaurantes`)
+      const data = await res.json()
+      const lista = Array.isArray(data) ? data : data.restaurantes || []
+      const activos = lista.filter((r) => r.activo && !['bloqueada', 'suspendido'].includes(r.estado_licencia))
+      setRestaurantesAdmin(activos)
+      const inicial = activos.find((r) => r.slug === restauranteSlug) || activos[0]
+      if (inicial && inicial.slug !== restauranteSlug) seleccionarRestauranteAdmin(inicial.slug)
+    } catch {}
+  }
+
   // ====================== APERTURA DE CAJA ======================
   const verificarSesion = async () => {
     setLoadingSession(true)
@@ -258,6 +280,10 @@ export default function Caja() {
   }
 
   const abrirCaja = async () => {
+    if (user?.rol === 'superadmin' && !restauranteSlug) {
+      alert('Elegí un establecimiento antes de abrir la caja')
+      return
+    }
     const fondo = parseFloat(fondoInicial) || 0
     try {
       const res = await fetch(`${API_URL}/caja/apertura`, {
@@ -309,7 +335,7 @@ export default function Caja() {
   }
 
   useEffect(() => {
-    initDarkMode(); verificarSesion(); cargarDatosEmpresa()
+    initDarkMode(); cargarRestaurantesAdmin(); verificarSesion(); cargarDatosEmpresa()
   }, [])
   useEffect(() => {
     const t = setInterval(() => setHora(new Date()), 1000)
@@ -648,6 +674,16 @@ export default function Caja() {
           <span className="material-icons" style={{ fontSize: '64px', color: 'var(--k-primary)', marginBottom: '16px' }}>point_of_sale</span>
           <h2 style={{ color: 'var(--k-text)', fontSize: '24px', margin: '0 0 6px' }}>Apertura de Caja</h2>
           <p style={{ color: 'var(--k-text-secondary)', fontSize: '14px', margin: '0 0 24px' }}>Ingrese el fondo inicial para comenzar el turno</p>
+
+          {user?.rol === 'superadmin' && restaurantesAdmin.length > 0 && (
+            <div style={{ marginBottom: '20px', textAlign: 'left' }}>
+              <label style={{ color: 'var(--k-text-secondary)', fontSize: '13px', marginBottom: '6px', display: 'block' }}>Establecimiento</label>
+              <select value={restauranteSlug} onChange={(e) => seleccionarRestauranteAdmin(e.target.value)}
+                style={{ width: '100%', padding: '12px', border: '2px solid var(--k-border)', borderRadius: '12px', background: 'var(--k-surface-2)', color: 'var(--k-text)', fontSize: '14px', boxSizing: 'border-box' }}>
+                {restaurantesAdmin.map((r) => <option key={r.id} value={r.slug}>{r.nombre}</option>)}
+              </select>
+            </div>
+          )}
 
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
             <label style={{ color: 'var(--k-text-secondary)', fontSize: '13px', marginBottom: '6px', display: 'block' }}>Fondo Inicial (Gs.)</label>
