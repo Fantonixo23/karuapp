@@ -29,4 +29,4 @@ export const MODULOS_POR_ROL = {
 
 export const MOBILE_HIDDEN_MODULES = ['caja', 'informes', 'configuracion', 'funcionarios', 'metodosPago']
 
-export const LOGIN_HABILITADO = false
+export const LOGIN_HABILITADO = true
