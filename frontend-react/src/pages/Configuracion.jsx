@@ -440,7 +440,7 @@ export default function Configuracion() {
                   transition: 'all 0.15s'
                 }}
               >
-                58mm (2")
+                {'58mm (2")'}
               </button>
               <button
                 onClick={() => {
@@ -455,7 +455,7 @@ export default function Configuracion() {
                   transition: 'all 0.15s'
                 }}
               >
-                80mm (3")
+                {'80mm (3")'}
               </button>
             </div>
           </div>

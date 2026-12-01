@@ -145,18 +145,21 @@ export default function Informes() {
 
     switch (periodo) {
       case 'hoy': return { inicio: formato(today), fin: formato(today) }
-      case 'semana':
+      case 'semana': {
         const inicioSemana = new Date(today)
         inicioSemana.setDate(today.getDate() - 7)
         return { inicio: formato(inicioSemana), fin: formato(today) }
-      case 'mes':
+      }
+      case 'mes': {
         const inicioMes = new Date(today)
         inicioMes.setDate(1)
         return { inicio: formato(inicioMes), fin: formato(today) }
-      case 'ayer':
+      }
+      case 'ayer': {
         const ayer = new Date(today)
         ayer.setDate(today.getDate() - 1)
         return { inicio: formato(ayer), fin: formato(ayer) }
+      }
       default: return { inicio: formato(today), fin: formato(today) }
     }
   }

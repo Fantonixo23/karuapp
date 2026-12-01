@@ -33,21 +33,21 @@ function isApiUrl(url) {
   return url.startsWith(apiUrl) || url.startsWith('/api/')
 }
 
+function hasHeader(headers, key) {
+  if (headers instanceof Headers) return headers.has(key)
+  if (Array.isArray(headers)) return headers.some(([k]) => k.toLowerCase() === key.toLowerCase())
+  if (headers && typeof headers === 'object') return Object.keys(headers).some(k => k.toLowerCase() === key.toLowerCase())
+  return false
+}
+
+function setHeader(headers, key, value) {
+  if (headers instanceof Headers) { headers.set(key, value); return headers }
+  if (Array.isArray(headers)) { headers.push([key, value]); return headers }
+  return { ...headers, [key]: value }
+}
+
 if (typeof window !== 'undefined') {
   const originalFetch = window.fetch
-
-  function hasHeader(headers, key) {
-    if (headers instanceof Headers) return headers.has(key)
-    if (Array.isArray(headers)) return headers.some(([k]) => k.toLowerCase() === key.toLowerCase())
-    if (headers && typeof headers === 'object') return Object.keys(headers).some(k => k.toLowerCase() === key.toLowerCase())
-    return false
-  }
-
-  function setHeader(headers, key, value) {
-    if (headers instanceof Headers) { headers.set(key, value); return headers }
-    if (Array.isArray(headers)) { headers.push([key, value]); return headers }
-    return { ...headers, [key]: value }
-  }
 
   window.fetch = function (input, init = {}) {
     let url = typeof input === 'string' ? input : input.url

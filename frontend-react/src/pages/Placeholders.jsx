@@ -5,7 +5,7 @@ import FullscreenButton from '../components/FullscreenButton'
 import { useStore } from '../store/useStore'
 
 const createPlaceholder = (title, color, icon, activeRoute) => {
-  return function() {
+  return function PlaceholderPage() {
     const darkMode = useStore((state) => state.darkMode)
     const toggleDarkMode = useStore((state) => state.toggleDarkMode)
     const initDarkMode = useStore((state) => state.initDarkMode)
