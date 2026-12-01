@@ -142,7 +142,7 @@ export default function Configuracion() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <UserButton />
-          <button onClick={toggleDarkMode} style={s.btnHeader}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+          <button onClick={toggleDarkMode} style={s.btnHeader}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
         </div>
       </header>
 
@@ -576,8 +576,8 @@ const s = {
     height: '36px',
     border: '1px solid var(--k-border)',
     borderRadius: '8px',
-    background: 'rgba(255,255,255,0.06)',
-    color: 'rgba(255,255,255,0.8)',
+    background: 'var(--k-overlay)',
+    color: 'var(--k-text-muted)',
     fontSize: '18px',
     cursor: 'pointer',
     display: 'flex',

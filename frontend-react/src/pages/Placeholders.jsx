@@ -32,7 +32,7 @@ const createPlaceholder = (title, color, icon, activeRoute) => {
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <FullscreenButton />
-            <button onClick={toggleDarkMode} style={styles.btn}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+            <button onClick={toggleDarkMode} style={styles.btn}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
           </div>
         </header>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '70px 1fr', height: 'calc(100vh - 64px)', paddingBottom: isMobile ? '60px' : '0' }}>

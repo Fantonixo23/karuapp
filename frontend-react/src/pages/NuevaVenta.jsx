@@ -315,7 +315,7 @@ export default function NuevaVenta() {
     headerLeft: { display: 'flex', alignItems: 'center', gap: '10px' },
     btnHeader: {
       width: '36px', height: '36px', border: '1px solid var(--k-border)',
-      borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)',
+      borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)',
       fontSize: '18px', cursor: 'pointer',
       display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
       transition: 'all 0.15s'
@@ -363,7 +363,7 @@ export default function NuevaVenta() {
     }),
     btnAction: (bg, disabled) => ({
       width: '44px', height: '44px', border: 'none', borderRadius: '12px',
-      background: disabled ? ('#2a2a2a') : bg,
+      background: disabled ? 'var(--k-surface-2)' : bg,
       cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.4 : 1,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--k-text)', transition: 'all 0.15s'
@@ -700,7 +700,7 @@ export default function NuevaVenta() {
                       style={{
                         ...s.btnPrimario(cargando || mesaSeleccionada.estado === estado),
                         background: mesaSeleccionada.estado === estado
-                          ? ('#2a2a2a')
+                          ? 'var(--k-surface-2)'
                           : (darkMode ? `${color}22` : `${color}11`),
                         color: mesaSeleccionada.estado === estado
                           ? ('var(--k-text-secondary)')

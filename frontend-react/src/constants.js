@@ -14,6 +14,7 @@ export const ALL_AREAS = [
 ]
 
 export const ROL_INFO = {
+  superadmin: { label: 'Superadministrador', color: '#E53935' },
   administrador: { label: 'Administrador', color: '#E53935' },
   cajero: { label: 'Cajero', color: '#3B82F6' },
   mesero: { label: 'Mesero', color: '#22C55E' },
@@ -21,6 +22,7 @@ export const ROL_INFO = {
 }
 
 export const MODULOS_POR_ROL = {
+  superadmin: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
   administrador: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
   cajero:        ['inicio', 'mesas', 'caja', 'delivery', 'cocina', 'carta'],
   mesero:        ['inicio', 'mesas', 'cocina', 'carta'],

@@ -69,7 +69,7 @@ export default function CantidadInput({
         >
           <span className="material-icons" style={{ fontSize: iconSize, color: 'var(--k-text)' }}>keyboard_arrow_up</span>
         </button>
-        <span style={{ height: '1px', background: 'rgba(255,255,255,0.4)' }} />
+        <span style={{ height: '1px', background: 'var(--k-overlay-strong)' }} />
         <button
           type="button"
           className="k-stepper-btn"

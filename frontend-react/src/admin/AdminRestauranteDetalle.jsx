@@ -297,17 +297,17 @@ export default function AdminRestauranteDetalle() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--k-border)' }}>
-                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Fecha</th>
-                  <th style={{ textAlign: 'right', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Monto</th>
-                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Nota</th>
+                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Fecha</th>
+                  <th style={{ textAlign: 'right', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Monto</th>
+                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Nota</th>
                 </tr>
               </thead>
               <tbody>
                 {data.pagos.map(p => (
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--k-border)' }}>
-                    <td style={{ padding: '8px 4px', color: 'rgba(255,255,255,0.5)' }}>{new Date(p.fecha).toLocaleDateString('es-PY')}</td>
+                    <td style={{ padding: '8px 4px', color: 'var(--k-text-secondary)' }}>{new Date(p.fecha).toLocaleDateString('es-PY')}</td>
                     <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: '700' }}>Gs {Number(p.monto).toLocaleString('es-PY')}</td>
-                    <td style={{ padding: '8px 4px', color: 'rgba(255,255,255,0.4)' }}>{p.nota || '—'}</td>
+                    <td style={{ padding: '8px 4px', color: 'var(--k-text-secondary)' }}>{p.nota || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -320,10 +320,10 @@ export default function AdminRestauranteDetalle() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--k-border)' }}>
-                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Nombre</th>
-                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Email</th>
-                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Rol</th>
-                  <th style={{ textAlign: 'center', padding: '8px 4px', color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>Estado</th>
+                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Nombre</th>
+                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Email</th>
+                  <th style={{ textAlign: 'left', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Rol</th>
+                  <th style={{ textAlign: 'center', padding: '8px 4px', color: 'var(--k-text-secondary)', fontWeight: '600' }}>Estado</th>
                   <th style={{ textAlign: 'center', padding: '8px 4px', width: '60px' }}></th>
                 </tr>
               </thead>
@@ -331,8 +331,8 @@ export default function AdminRestauranteDetalle() {
                 {data.usuarios.map(u => (
                   <tr key={u.id} style={{ borderBottom: '1px solid var(--k-border)' }}>
                     <td style={{ padding: '8px 4px', fontWeight: '600' }}>{u.nombre}</td>
-                    <td style={{ padding: '8px 4px', color: 'rgba(255,255,255,0.5)' }}>{u.email || '—'}</td>
-                    <td style={{ padding: '8px 4px', color: 'rgba(255,255,255,0.5)' }}>{u.rol}</td>
+                    <td style={{ padding: '8px 4px', color: 'var(--k-text-secondary)' }}>{u.email || '—'}</td>
+                    <td style={{ padding: '8px 4px', color: 'var(--k-text-secondary)' }}>{u.rol}</td>
                     <td style={{ padding: '8px 4px', textAlign: 'center' }}>
                       <span style={{
                         padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '600',
@@ -354,7 +354,7 @@ export default function AdminRestauranteDetalle() {
         )}
 
         <Card title="Eliminar restaurante" style={{ border: '1px solid rgba(229,57,53,0.2)' }}>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '0 0 10px 0' }}>
+          <p style={{ fontSize: '13px', color: 'var(--k-text-secondary)', margin: '0 0 10px 0' }}>
             Esta acción eliminará <strong>todos los datos</strong> del restaurante (usuarios, productos, pedidos, pagos, etc.) de forma permanente. No se puede deshacer.
           </p>
           <div style={{ marginBottom: '10px' }}>
@@ -386,7 +386,7 @@ function PantallaCarga() {
           animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
         }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-        <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>Cargando...</div>
+        <div style={{ fontSize: '13px', color: 'var(--k-text-secondary)' }}>Cargando...</div>
       </div>
     </div>
   )
@@ -398,7 +398,7 @@ function Header({ data, planActual }) {
     activo: { bg: 'rgba(76,175,80,0.15)', color: '#81C784' },
     suspendido: { bg: 'rgba(229,57,53,0.15)', color: 'var(--k-primary-hover)' },
   }
-  const es = estadoStyles[data.estado_licencia] || { bg: 'rgba(255,255,255,0.1)', color: 'var(--k-text-secondary)' }
+  const es = estadoStyles[data.estado_licencia] || { bg: 'var(--k-overlay-strong)', color: 'var(--k-text-secondary)' }
   return (
     <header style={{
       background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)',
@@ -406,7 +406,7 @@ function Header({ data, planActual }) {
     }}>
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link to="/admin" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '20px', textDecoration: 'none' }}>←</Link>
+          <Link to="/admin" style={{ color: 'var(--k-text-secondary)', fontSize: '20px', textDecoration: 'none' }}>←</Link>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '18px', fontWeight: '700' }}>{data.nombre}</span>
@@ -415,7 +415,7 @@ function Header({ data, planActual }) {
                 background: es.bg, color: es.color,
               }}>{data.estado_licencia}</span>
             </div>
-            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', marginTop: '2px', display: 'flex', gap: '8px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginTop: '2px', display: 'flex', gap: '8px' }}>
               <span>ID {data.id}</span>
               <span style={{ color: planActual.color }}>{planActual.label}</span>
               {planActual.precio > 0 && <span>Gs {planActual.precio.toLocaleString('es-PY')}/mes</span>}
@@ -433,7 +433,7 @@ function PlanCard({ plan, selected, onClick }) {
   return (
     <div onClick={onClick} style={{
       borderRadius: '12px', padding: '16px', cursor: 'pointer',
-      border: selected ? `2px solid ${p.color}` : '2px solid rgba(255,255,255,0.08)',
+      border: selected ? `2px solid ${p.color}` : '2px solid var(--k-overlay-strong)',
       background: selected ? `${p.color}10` : '#1a1a1a',
       transition: 'all 0.15s',
     }}>
@@ -441,10 +441,10 @@ function PlanCard({ plan, selected, onClick }) {
       {p.precio > 0 && (
         <div style={{ fontSize: '20px', fontWeight: '700', color: p.color, margin: '6px 0' }}>
           Gs {p.precio.toLocaleString('es-PY')}
-          <span style={{ fontSize: '11px', fontWeight: '400', color: 'rgba(255,255,255,0.4)' }}>/mes</span>
+          <span style={{ fontSize: '11px', fontWeight: '400', color: 'var(--k-text-secondary)' }}>/mes</span>
         </div>
       )}
-      <ul style={{ margin: '6px 0 0', padding: '0 0 0 14px', fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: '1.8' }}>
+      <ul style={{ margin: '6px 0 0', padding: '0 0 0 14px', fontSize: '12px', color: 'var(--k-text-secondary)', lineHeight: '1.8' }}>
         {p.features.map((f, i) => <li key={i}>{f}</li>)}
         {p.limites?.usuarios && <li>Máx. {p.limites.usuarios} usuarios</li>}
         {p.limites?.sucursales && <li>{typeof p.limites.sucursales === 'number' ? `Máx. ${p.limites.sucursales}` : p.limites.sucursales} sucursal(es)</li>}
@@ -460,7 +460,7 @@ function Card({ title, children }) {
       borderRadius: '12px', padding: '18px', marginBottom: '16px',
       background: 'var(--k-surface)', border: '1px solid var(--k-border)',
     }}>
-      <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '700', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</h3>
+      <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '700', color: 'var(--k-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</h3>
       {children}
     </div>
   )
@@ -469,7 +469,7 @@ function Card({ title, children }) {
 function Fila({ label, value }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', borderBottom: '1px solid var(--k-border)' }}>
-      <span style={{ color: 'rgba(255,255,255,0.4)' }}>{label}</span>
+      <span style={{ color: 'var(--k-text-secondary)' }}>{label}</span>
       <span style={{ fontWeight: '600' }}>{value}</span>
     </div>
   )

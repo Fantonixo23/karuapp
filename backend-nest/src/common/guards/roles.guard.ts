@@ -4,7 +4,8 @@ import { ROLES_KEY } from '../decorators/roles.decorator';
 import { MODULE_KEY } from '../decorators/modules.decorator';
 
 const MODULOS_POR_ROL: Record<string, string[]> = {
-  administrador: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago'],
+  superadmin: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
+  administrador: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
   cajero: ['mesas', 'caja', 'delivery', 'cocina'],
   mesero: ['mesas', 'cocina'],
   cocina: ['cocina'],
@@ -29,11 +30,13 @@ export class RolesGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest();
     if (!user) throw new ForbiddenException('No tienes permiso para esta acción');
 
-    if (requiredRoles && !requiredRoles.includes(user.rol)) {
+    const esSuperadmin = user.rol === 'superadmin';
+
+    if (requiredRoles && !esSuperadmin && !requiredRoles.includes(user.rol)) {
       throw new ForbiddenException('No tienes permiso para esta acción');
     }
 
-    if (requiredModule) {
+    if (requiredModule && !esSuperadmin) {
       const modulos = MODULOS_POR_ROL[user.rol] || [];
       if (!modulos.includes(requiredModule)) {
         throw new ForbiddenException(`No tienes acceso al módulo ${requiredModule}`);

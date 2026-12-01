@@ -280,8 +280,8 @@ export default function Delivery() {
       height: '36px',
       border: '1px solid var(--k-border)',
       borderRadius: '8px',
-      background: 'rgba(255,255,255,0.06)',
-      color: 'rgba(255,255,255,0.8)',
+      background: 'var(--k-overlay)',
+      color: 'var(--k-text-muted)',
       fontSize: '18px',
       cursor: 'pointer',
       display: 'flex',
@@ -307,7 +307,7 @@ export default function Delivery() {
       padding: '8px 16px',
       border: 'none',
       borderRadius: '8px',
-      background: activo ? `${ESTADOS[Object.keys(ESTADOS).find(k => k === activo) || 'pendiente']?.color}30` : ('#2a2a2a'),
+      background: activo ? `${ESTADOS[Object.keys(ESTADOS).find(k => k === activo) || 'pendiente']?.color}30` : 'var(--k-surface-2)',
       color: activo ? (ESTADOS[Object.keys(ESTADOS).find(k => k === activo)]?.color || '#E53935') : ('#ccc'),
       fontSize: '13px',
       cursor: 'pointer',
@@ -409,11 +409,11 @@ export default function Delivery() {
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <div style={{ textAlign: 'right', marginRight: '4px' }}>
             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--k-primary)', lineHeight: 1.2 }}>{horaStr}</div>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', textTransform: 'capitalize' }}>{fechaStr}</div>
+            <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', textTransform: 'capitalize' }}>{fechaStr}</div>
           </div>
           <FullscreenButton />
           <UserButton />
-          <button onClick={toggleDarkMode} style={s.btnHeader}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+          <button onClick={toggleDarkMode} style={s.btnHeader}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
         </div>
       </header>
 
@@ -800,7 +800,7 @@ export default function Delivery() {
                         style={{
                           padding: '8px 14px', border: 'none', borderRadius: '8px', cursor: 'pointer',
                           fontWeight: '600', fontSize: '12px', transition: 'all 0.15s',
-                          background: isSelected ? '#E53935' : ('#2a2a2a'),
+                          background: isSelected ? '#E53935' : 'var(--k-surface-2)',
                           color: isSelected ? 'white' : ('#ccc'),
                         }}
                       >{vName}{vPrice > 0 ? ' +' + formatGuarani(vPrice) : ''}</button>

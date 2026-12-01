@@ -15,7 +15,7 @@ export default function Sidebar({ activePath }) {
   const location = useLocation()
   const currentPath = activePath || location.pathname
 
-  const allowedModulos = MODULOS_POR_ROL[user?.rol] || MODULOS_POR_ROL['administrador']
+  const allowedModulos = MODULOS_POR_ROL[user?.rol] || []
   const visibleItems = ALL_AREAS.filter(
     item => allowedModulos.includes(item.modulo) && !hiddenModules.includes(item.modulo) && (!isMobile || !MOBILE_HIDDEN_MODULES.includes(item.modulo))
   )
@@ -68,7 +68,7 @@ export default function Sidebar({ activePath }) {
                 borderRadius: '8px',
                 textDecoration: 'none',
                 background: isActive ? RED : 'transparent',
-                color: isActive ? 'white' : '#999',
+                color: isActive ? 'var(--k-text)' : 'var(--k-text-secondary)',
                 minWidth: 0,
               }}
             >
@@ -110,7 +110,7 @@ export default function Sidebar({ activePath }) {
         <span style={{ marginTop: '3px' }}>Inicio</span>
       </Link>
 
-      <div style={{ width: '80%', height: '1px', background: 'rgba(255,255,255,0.08)', margin: '2px 0 4px' }} />
+      <div style={{ width: '80%', height: '1px', background: 'var(--k-overlay-strong)', margin: '2px 0 4px' }} />
 
       {visibleItems.filter(item => item.modulo !== 'inicio').map((item, index) => (
         <Link
@@ -125,7 +125,7 @@ export default function Sidebar({ activePath }) {
             justifyContent: 'center',
             border: 'none',
             background: currentPath === item.path ? RED : 'transparent',
-            color: currentPath === item.path ? 'white' : '#bbb',
+            color: currentPath === item.path ? 'var(--k-text)' : 'var(--k-text-secondary)',
             fontSize: '11px',
             fontWeight: '700',
             borderRadius: '10px',

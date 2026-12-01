@@ -270,10 +270,10 @@ export default function AdminUsuarios() {
         <div style={{ maxWidth: '900px', margin: '0 auto', padding: '14px 20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Link to="/admin" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '20px', textDecoration: 'none' }}>←</Link>
+              <Link to="/admin" style={{ color: 'var(--k-text-secondary)', fontSize: '20px', textDecoration: 'none' }}>←</Link>
               <div>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--k-primary)' }}>KaruApp</span>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', marginLeft: '8px' }}>Usuarios</span>
+                <span style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginLeft: '8px' }}>Usuarios</span>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -308,9 +308,9 @@ export default function AdminUsuarios() {
           {FILTROS.map(f => (
             <button key={f.id} onClick={() => setFiltro(f.id)} style={{
               padding: '7px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: '600', cursor: 'pointer',
-              border: filtro === f.id ? '1px solid #E53935' : '1px solid rgba(255,255,255,0.08)',
+              border: filtro === f.id ? '1px solid #E53935' : '1px solid var(--k-overlay-strong)',
               background: filtro === f.id ? 'rgba(229,57,53,0.12)' : 'transparent',
-              color: filtro === f.id ? '#EF5350' : 'rgba(255,255,255,0.5)',
+              color: filtro === f.id ? '#EF5350' : 'var(--k-text-secondary)',
             }}>{f.label}</button>
           ))}
         </div>
@@ -328,7 +328,7 @@ export default function AdminUsuarios() {
         </div>
 
         {filtrados.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: 'rgba(255,255,255,0.3)' }}>
+          <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--k-text-secondary)' }}>
             <span className="material-icons" style={{ fontSize: '48px' }}>person_off</span>
             <p style={{ marginTop: '12px', fontSize: '14px' }}>No se encontraron usuarios</p>
           </div>
@@ -436,7 +436,7 @@ export default function AdminUsuarios() {
               <h2 style={{ margin: 0, fontSize: '18px' }}>Restablecer contraseña</h2>
               <button onClick={cerrarReset} style={s.btnCerrar}>&times;</button>
             </div>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--k-text-secondary)' }}>
               Nueva contraseña para <strong style={{ color: 'var(--k-text)' }}>{resetUser.nombre}</strong>.
             </p>
             {resetError && (
@@ -470,7 +470,7 @@ function PantallaCarga() {
           animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
         }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-        <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>Cargando usuarios...</div>
+        <div style={{ fontSize: '13px', color: 'var(--k-text-secondary)' }}>Cargando usuarios...</div>
       </div>
     </div>
   )
@@ -480,13 +480,13 @@ function Resumen({ total, activos, bloqueados }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '24px' }}>
       {[
-        { label: 'Total', count: total, color: 'var(--k-text)', bg: 'rgba(255,255,255,0.04)' },
+        { label: 'Total', count: total, color: 'var(--k-text)', bg: 'var(--k-overlay)' },
         { label: 'Activos', count: activos, color: '#81C784', bg: 'rgba(76,175,80,0.1)' },
         { label: 'Bloqueados', count: bloqueados, color: 'var(--k-primary-hover)', bg: 'rgba(229,57,53,0.1)' },
       ].map((item, i) => (
         <div key={i} style={{ borderRadius: '12px', padding: '16px', background: item.bg, border: '1px solid var(--k-border)', textAlign: 'center' }}>
           <div style={{ fontSize: '24px', fontWeight: '700', color: item.color }}>{item.count}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>{item.label}</div>
+          <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginTop: '2px' }}>{item.label}</div>
         </div>
       ))}
     </div>
@@ -517,11 +517,11 @@ function CardUsuario({ u, ocupado, esYo, onEstado, onEditar, onReset, onEliminar
           {esYo && (
             <span style={{
               padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700',
-              background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.5)',
+              background: 'var(--k-overlay-strong)', color: 'var(--k-text-secondary)',
             }}>Vos</span>
           )}
         </div>
-        <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           {u.email && <span>{u.email}</span>}
           {u.restaurante_nombre && <span>{u.restaurante_nombre}</span>}
         </div>
@@ -591,10 +591,10 @@ const s = {
   },
   btnSecundario: {
     padding: '9px 16px', borderRadius: '8px', border: '1px solid var(--k-border)',
-    background: 'transparent', color: 'rgba(255,255,255,0.7)', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
+    background: 'transparent', color: 'var(--k-text-muted)', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
   },
   btnCerrar: {
-    background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)',
+    background: 'none', border: 'none', color: 'var(--k-text-secondary)',
     fontSize: '24px', lineHeight: 1, cursor: 'pointer', padding: 0,
   },
   btnAccion: {
@@ -612,7 +612,7 @@ const s = {
     border: '1px solid var(--k-border)',
   },
   field: { display: 'flex', flexDirection: 'column' },
-  label: { marginBottom: '6px', fontSize: '12px', fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
+  label: { marginBottom: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--k-text-secondary)' },
   input: {
     width: '100%', padding: '10px 12px', fontSize: '13px', borderRadius: '8px',
     border: '1px solid var(--k-border)', background: '#121212', color: 'var(--k-text)',

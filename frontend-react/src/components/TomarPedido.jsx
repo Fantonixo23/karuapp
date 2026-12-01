@@ -355,7 +355,7 @@ export default function TomarPedido({ mesa, onVolver, usuario, pedidoExistente, 
     },
     toggleBtn: {
       width: '28px', height: '28px', border: 'none', borderRadius: '50%',
-      background: 'rgba(255,255,255,0.2)', color: 'var(--k-text)', cursor: 'pointer',
+      background: 'var(--k-overlay-strong)', color: 'var(--k-text)', cursor: 'pointer',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontSize: '16px', flexShrink: 0,
     },

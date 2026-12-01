@@ -4,7 +4,7 @@ const Page = ({ title, color, icon, children }) => (
   <div style={{ minHeight: '100vh', background: 'transparent' }}>
     <header style={{ display: 'flex', alignItems: 'center', padding: '12px 20px', background: color, color: 'var(--k-text)' }}>
       <h1 style={{ flex: 1, fontSize: '22px' }}>{title}</h1>
-      <Link to="/app/inicio" style={{ width: '42px', height: '42px', border: '2px solid var(--k-border)', background: 'rgba(255,255,255,0.15)', color: 'var(--k-text)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Link to="/app/inicio" style={{ width: '42px', height: '42px', border: '2px solid var(--k-border)', background: 'var(--k-overlay-strong)', color: 'var(--k-text)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <span className="material-icons">home</span>
       </Link>
     </header>

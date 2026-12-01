@@ -18,8 +18,8 @@ export default function UserButton({ slim }) {
           height: '36px',
           border: '1px solid var(--k-border)',
           borderRadius: '8px',
-          background: 'rgba(255,255,255,0.06)',
-          color: 'rgba(255,255,255,0.9)',
+          background: 'var(--k-overlay)',
+          color: 'var(--k-text)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -38,12 +38,12 @@ export default function UserButton({ slim }) {
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9998 }} />
           <div style={{
             position: 'absolute', top: 'calc(100% + 8px)', right: 0,
-            background: '#1e293b', borderRadius: '8px',
+            background: 'var(--k-surface)', borderRadius: '8px',
             boxShadow: 'var(--k-shadow-sm)',
             padding: '8px', minWidth: '170px', zIndex: 9999,
           }}>
             <div style={{
-              padding: '8px 12px', color: '#f8fafc', fontSize: '13px',
+              padding: '8px 12px', color: 'var(--k-text)', fontSize: '13px',
               fontWeight: 500, borderBottom: '1px solid var(--k-border)',
               marginBottom: '4px', whiteSpace: 'nowrap'
             }}>

@@ -223,7 +223,7 @@ export default function Cocina() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Link to="/app/inicio" style={{ width: '34px', height: '34px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            <Link to="/app/inicio" style={{ width: '34px', height: '34px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
               <span className="material-icons">home</span>
             </Link>
             <img src="/logo.png" alt="KaruApp" style={{ width: '24px', height: '24px', borderRadius: '10px' }} />
@@ -232,12 +232,12 @@ export default function Cocina() {
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <div style={{ textAlign: 'right', marginRight: '2px' }}>
               <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--k-primary)', lineHeight: 1.2 }}>{horaStr}</div>
-              <div style={{ fontSize: '8px', color: 'rgba(255,255,255,0.5)', textTransform: 'capitalize' }}>{fechaStr}</div>
+              <div style={{ fontSize: '8px', color: 'var(--k-text-secondary)', textTransform: 'capitalize' }}>{fechaStr}</div>
             </div>
             {!isMobile && <FullscreenButton />}
             <UserButton />
-            <button onClick={toggleDarkMode} style={{ width: '34px', height: '34px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span className="material-icons" style={{ fontSize: '18px' }}>{darkMode ? 'dark_mode' : 'light_mode'}</span>
+            <button onClick={toggleDarkMode} style={{ width: '34px', height: '34px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span className="material-icons" style={{ fontSize: '18px' }}>{darkMode ? 'light_mode' : 'dark_mode'}</span>
             </button>
           </div>
         </div>
@@ -257,12 +257,12 @@ export default function Cocina() {
               fontSize: '13px',
               width: isMobile ? '100px' : '120px',
               minWidth: isMobile ? '80px' : '100px',
-              background: 'rgba(255,255,255,0.08)',
+              background: 'var(--k-overlay-strong)',
               color: 'var(--k-text)',
               outline: 'none', flexShrink: 0,
             }}
           />
-          <button onClick={loadPedidos} style={{ width: '32px', height: '32px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button onClick={loadPedidos} style={{ width: '32px', height: '32px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <span className="material-icons" style={{ fontSize: '16px' }}>search</span>
           </button>
           {FILTROS.map(f => (
@@ -276,8 +276,8 @@ export default function Cocina() {
                 fontSize: '12px',
                 fontWeight: '600',
                 cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
-                background: filtro === f.key ? f.color: 'rgba(255,255,255,0.08)',
-                color: filtro === f.key ? (f.key === 'cocinando' ? '#1a1a1a' : 'white') : 'rgba(255,255,255,0.7)',
+                background: filtro === f.key ? f.color: 'var(--k-overlay-strong)',
+                color: filtro === f.key ? (f.key === 'cocinando' ? '#1a1a1a' : 'white') : 'var(--k-text-muted)',
                 transition: 'all 0.15s'
               }}
             >

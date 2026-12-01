@@ -1,6 +1,8 @@
 import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 
+export const ADMIN_ALLOWLIST_ACTIVA = Boolean(process.env.ADMIN_ALLOWED_EMAILS);
+
 export const SUPERADMIN_EMAILS = (
   process.env.ADMIN_ALLOWED_EMAILS || 'juampabloportillo22@gmail.com'
 )
@@ -27,7 +29,10 @@ export class AdminOnlyGuard implements CanActivate {
     );
 
     const email = usuario?.email?.trim().toLowerCase();
-    if (!email || !SUPERADMIN_EMAILS.includes(email)) {
+    if (!email) {
+      throw new ForbiddenException('Acceso restringido');
+    }
+    if (ADMIN_ALLOWLIST_ACTIVA && !SUPERADMIN_EMAILS.includes(email)) {
       throw new ForbiddenException('Acceso restringido');
     }
 

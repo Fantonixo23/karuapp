@@ -3,37 +3,36 @@
    ===================================================================== */
 
 :root {
-  /* ===== Paleta oficial ===== */
-  --k-bg: #121212;
-  --k-surface: #1E1E1E;
-  --k-surface-2: #242424;
-  --k-surface-3: #2d2d2d;
+  --k-bg: #F5F5F6;
+  --k-surface: #FFFFFF;
+  --k-surface-2: #F1F1F3;
+  --k-surface-3: #E7E7EA;
   --k-primary: #E53935;
-  --k-primary-hover: #EF5350;
+  --k-primary-hover: #D32F2F;
   --k-primary-active: #B71C1C;
-  --k-text: #FFFFFF;
-  --k-text-secondary: #AAAAAA;
-  --k-border: #383838;
-  --k-button-border: #383838;
-  --k-success: #22C55E;
-  --k-info: #3B82F6;
-  --k-warning: #F59E0B;
+  --k-text: #1A1A1A;
+  --k-text-secondary: #6B6B6B;
+  --k-border: #DDDDE1;
+  --k-button-border: #D5D5D9;
+  --k-overlay: rgba(0, 0, 0, 0.045);
+  --k-overlay-strong: rgba(0, 0, 0, 0.08);
+  --k-text-muted: rgba(0, 0, 0, 0.72);
+  --k-success: #16A34A;
+  --k-info: #2563EB;
+  --k-warning: #D97706;
   --k-danger: #E53935;
-  --k-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
-  --k-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --k-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --k-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
   --k-focus-ring: 0 0 0 3px rgba(229, 57, 53, 0.18);
 
-  /* Alias de compatibilidad con estilos existentes */
   --primary: var(--k-primary);
   --red: var(--k-primary);
   --green: var(--k-success);
   --blue: var(--k-info);
   --bg: var(--k-bg);
 
-  /* ===== Tipografía: familia ===== */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  /* ===== Tipografía: escala ===== */
   --fs-h1: 24px;            --fw-h1: 700;
   --fs-h2: 20px;            --fw-h2: 600;
   --fs-h3: 16px;            --fw-h3: 600;
@@ -50,7 +49,6 @@
   --fs-small: 11px;         --fw-small: 500;
   --fs-kpi: 24px;           --fw-kpi: 700;
 
-  /* ===== Radios ===== */
   --k-radius-8: 8px;
   --k-radius-10: 10px;
   --k-radius-12: 12px;
@@ -58,9 +56,32 @@
   --radius: var(--k-radius-12);
   --radius-sm: var(--k-radius-10);
 
-  /* ===== Espaciado base ===== */
   --k-space-2: 16px;
   --k-space-3: 24px;
+}
+
+html.dark,
+body.dark {
+  --k-bg: #121212;
+  --k-surface: #1E1E1E;
+  --k-surface-2: #242424;
+  --k-surface-3: #2d2d2d;
+  --k-primary: #E53935;
+  --k-primary-hover: #EF5350;
+  --k-primary-active: #B71C1C;
+  --k-text: #FFFFFF;
+  --k-text-secondary: #AAAAAA;
+  --k-border: #383838;
+  --k-button-border: #383838;
+  --k-overlay: rgba(255, 255, 255, 0.06);
+  --k-overlay-strong: rgba(255, 255, 255, 0.1);
+  --k-text-muted: rgba(255, 255, 255, 0.78);
+  --k-success: #22C55E;
+  --k-info: #3B82F6;
+  --k-warning: #F59E0B;
+  --k-danger: #E53935;
+  --k-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
+  --k-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
 * {
@@ -108,11 +129,6 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-body.dark {
-  background-color: var(--k-bg);
-  color: var(--k-text);
 }
 
 h1 {

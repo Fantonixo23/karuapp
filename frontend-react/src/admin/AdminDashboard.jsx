@@ -99,7 +99,7 @@ export default function AdminDashboard() {
         )}
 
         {filtrados.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: 'rgba(255,255,255,0.3)' }}>
+          <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--k-text-secondary)' }}>
             <span className="material-icons" style={{ fontSize: '48px' }}>search_off</span>
             <p style={{ marginTop: '12px', fontSize: '14px' }}>No se encontraron restaurantes</p>
           </div>
@@ -119,7 +119,7 @@ function PantallaCarga() {
           animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
         }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-        <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>Cargando panel...</div>
+        <div style={{ fontSize: '13px', color: 'var(--k-text-secondary)' }}>Cargando panel...</div>
       </div>
     </div>
   )
@@ -135,10 +135,10 @@ function Header({ adminEmail, logout, busqueda, setBusqueda, total }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
           <div>
             <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--k-primary)' }}>KaruApp</span>
-            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', marginLeft: '8px' }}>Admin Panel</span>
+            <span style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginLeft: '8px' }}>Admin Panel</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>{adminEmail}</span>
+            <span style={{ fontSize: '12px', color: 'var(--k-text-secondary)' }}>{adminEmail}</span>
             <Link to="/app/admin" style={{
               padding: '7px 14px', borderRadius: '8px', border: '1px solid rgba(33,150,243,0.3)',
               background: 'rgba(33,150,243,0.1)', color: '#64B5F6', textDecoration: 'none',
@@ -155,7 +155,7 @@ function Header({ adminEmail, logout, busqueda, setBusqueda, total }) {
           <div style={{ flex: 1, position: 'relative' }}>
             <span className="material-icons" style={{
               position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)',
-              fontSize: '18px', color: 'rgba(255,255,255,0.3)',
+              fontSize: '18px', color: 'var(--k-text-secondary)',
             }}>search</span>
             <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
               placeholder="Buscar por nombre o email..."
@@ -165,7 +165,7 @@ function Header({ adminEmail, logout, busqueda, setBusqueda, total }) {
                 color: 'var(--k-text)', outline: 'none', boxSizing: 'border-box',
               }} />
           </div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: '12px', color: 'var(--k-text-secondary)', whiteSpace: 'nowrap' }}>
             {total} restaurantes
           </div>
         </div>
@@ -186,11 +186,11 @@ function Resumen({ restaurantes }) {
         { label: 'Pendientes', count: counts.pendiente, color: 'var(--k-warning)', bg: 'rgba(229,57,53,0.1)' },
         { label: 'Activos', count: counts.activo, color: '#81C784', bg: 'rgba(76,175,80,0.1)' },
         { label: 'Suspendidos', count: counts.suspendido, color: 'var(--k-primary-hover)', bg: 'rgba(229,57,53,0.1)' },
-        { label: 'Total', count: restaurantes.length, color: 'var(--k-text)', bg: 'rgba(255,255,255,0.04)' },
+        { label: 'Total', count: restaurantes.length, color: 'var(--k-text)', bg: 'var(--k-overlay)' },
       ].map((item, i) => (
         <div key={i} style={{ borderRadius: '12px', padding: '16px', background: item.bg, border: '1px solid var(--k-border)', textAlign: 'center' }}>
           <div style={{ fontSize: '24px', fontWeight: '700', color: item.color }}>{item.count}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>{item.label}</div>
+          <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginTop: '2px' }}>{item.label}</div>
         </div>
       ))}
     </div>
@@ -203,7 +203,7 @@ function Seccion({ titulo, count, color, icon, children }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
         <span className="material-icons" style={{ fontSize: '18px', color }}>{icon}</span>
         <h2 style={{ fontSize: '14px', fontWeight: '700', color, margin: 0 }}>{titulo}</h2>
-        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', marginLeft: '4px' }}>({count})</span>
+        <span style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginLeft: '4px' }}>({count})</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>{children}</div>
     </div>
@@ -212,8 +212,8 @@ function Seccion({ titulo, count, color, icon, children }) {
 
 function CardRestaurante({ r, onCambiarPlan }) {
   const navigate = useNavigate()
-  const es = ESTADO_STYLES[r.estado_licencia] || { bg: 'rgba(255,255,255,0.05)', color: 'var(--k-text-secondary)', label: r.estado_licencia }
-  const ps = PLAN_STYLES[r.plan] || { bg: 'rgba(255,255,255,0.05)', color: 'var(--k-text-secondary)', label: '—' }
+  const es = ESTADO_STYLES[r.estado_licencia] || { bg: 'var(--k-overlay)', color: 'var(--k-text-secondary)', label: r.estado_licencia }
+  const ps = PLAN_STYLES[r.plan] || { bg: 'var(--k-overlay)', color: 'var(--k-text-secondary)', label: '—' }
   const admin = r.usuarios?.[0]
   const diasRestantes = r.fecha_expiracion
     ? Math.ceil((new Date(r.fecha_expiracion) - new Date()) / (1000 * 60 * 60 * 24))
@@ -250,7 +250,7 @@ function CardRestaurante({ r, onCambiarPlan }) {
             </select>
           </span>
         </div>
-        <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           {r.estado_licencia === 'pendiente' && (
             <span style={{ color: 'var(--k-warning)', fontWeight: '700', fontSize: '13px', width: '100%' }}>
                {r.nombre} quiere ingresar a KaruApp
@@ -265,13 +265,13 @@ function CardRestaurante({ r, onCambiarPlan }) {
         {diasRestantes !== null && (
           <div style={{
             fontSize: '11px', fontWeight: '600',
-            color: diasRestantes <= 7 ? '#EF5350' : diasRestantes <= 30 ? '#FFB74D' : 'rgba(255,255,255,0.4)',
+            color: diasRestantes <= 7 ? '#EF5350' : diasRestantes <= 30 ? '#FFB74D' : 'var(--k-text-secondary)',
           }}>
             {diasRestantes > 0 ? `${diasRestantes} días` : 'Vencido'}
           </div>
         )}
         {r.fecha_expiracion && (
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', marginTop: '2px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginTop: '2px' }}>
             {new Date(r.fecha_expiracion).toLocaleDateString('es-PY')}
           </div>
         )}

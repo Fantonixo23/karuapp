@@ -49,7 +49,7 @@ function LoginDisabled() {
       }}>
         <img src="/logo.png" alt="KaruApp" style={{ width: '56px', height: '56px', borderRadius: '14px', marginBottom: '12px' }} />
         <h1 style={{ color: 'var(--k-text)', fontSize: '20px', margin: '0 0 12px' }}>Acceso temporalmente deshabilitado</h1>
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', margin: 0, lineHeight: 1.7 }}>
+        <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', margin: 0, lineHeight: 1.7 }}>
           El ingreso y la creación de cuentas están pausados temporalmente. Intentá de nuevo más tarde.
         </p>
       </div>

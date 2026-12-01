@@ -30,8 +30,8 @@ const s = {
     height: '36px',
     border: '1px solid var(--k-border)',
     borderRadius: '8px',
-    background: 'rgba(255,255,255,0.06)',
-    color: 'rgba(255,255,255,0.8)',
+    background: 'var(--k-overlay)',
+    color: 'var(--k-text-muted)',
     fontSize: '18px',
     cursor: 'pointer',
     display: 'flex',
@@ -99,11 +99,11 @@ export default function Inicio() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{ textAlign: 'right', marginRight: '4px' }}>
             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--k-primary)', lineHeight: 1.2 }}>{horaStr}</div>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', textTransform: 'capitalize' }}>{fechaStr}</div>
+            <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', textTransform: 'capitalize' }}>{fechaStr}</div>
           </div>
           <UserButton />
           <button onClick={toggleDarkMode} style={s.btnHeader}>
-            <span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span>
+            <span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span>
           </button>
           <button onClick={() => setSidebarOpen(true)} style={s.btnHeader}>
             <span className="material-icons">menu</span>
@@ -193,7 +193,7 @@ export default function Inicio() {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 20px', borderBottom: '1px solid var(--k-border)' }}>
               <span style={{ color: 'var(--k-primary)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>Menu</span>
-              <button onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '24px', cursor: 'pointer', padding: 0 }}>&times;</button>
+              <button onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', fontSize: '24px', cursor: 'pointer', padding: 0 }}>&times;</button>
             </div>
 
             {ALL_AREAS.filter(areaVisibles).map((area, i) => (
@@ -207,7 +207,7 @@ export default function Inicio() {
                 <span className="material-icons" style={{ fontSize: '20px', color: 'var(--k-primary)' }}>{area.icon}</span>
                 <div>
                   <div style={{ fontWeight: '600' }}>{area.label}</div>
-                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>{area.desc}</div>
+                  <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)' }}>{area.desc}</div>
                 </div>
               </Link>
             ))}

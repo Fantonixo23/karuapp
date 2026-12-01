@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getApiUrl } from '../utils/api'
-import { SUPERADMIN_EMAILS } from './superadmin'
+import { ADMIN_ALLOWLIST_ACTIVA, SUPERADMIN_EMAILS } from './superadmin'
 
 const API = getApiUrl()
 
@@ -31,7 +31,7 @@ export default function AdminLogin() {
       }
 
       const userEmail = data.user?.email?.trim().toLowerCase()
-      if (!userEmail || !SUPERADMIN_EMAILS.includes(userEmail)) {
+      if (!userEmail || (ADMIN_ALLOWLIST_ACTIVA && !SUPERADMIN_EMAILS.includes(userEmail))) {
         throw new Error('Acceso restringido')
       }
 
@@ -57,7 +57,7 @@ export default function AdminLogin() {
       }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--k-primary)', letterSpacing: '1px' }}>KaruApp</div>
-          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>Panel de Administración</div>
+          <div style={{ fontSize: '13px', color: 'var(--k-text-secondary)', marginTop: '4px' }}>Panel de Administración</div>
         </div>
 
         {error && (

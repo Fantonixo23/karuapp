@@ -218,7 +218,7 @@ export default function Inventario() {
   const s = {
     container: (dm) => ({ minHeight: '100vh', background: 'transparent', color: 'var(--k-text)', overflow: 'hidden' }),
     header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 20px', background: 'var(--k-surface)', color: 'var(--k-text)', borderBottom: '1px solid rgba(229,57,53,0.2)', boxShadow: 'var(--k-shadow-sm)' },
-    btn: { width: '36px', height: '36px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', transition: 'all 0.15s' },
+    btn: { width: '36px', height: '36px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', transition: 'all 0.15s' },
     title: { fontSize: '22px', fontWeight: '700', letterSpacing: '0.5px' },
     kpiCard: (dm) => ({ borderRadius: '14px', padding: '18px', textAlign: 'center', border: `1px solid ${'var(--k-border)'}`, background: 'var(--k-surface)', boxShadow: 'var(--k-shadow-sm)' }),
     gridKpi: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '20px' },
@@ -269,7 +269,7 @@ export default function Inventario() {
           </select>
           {!isMobile && <FullscreenButton />}
           <UserButton />
-          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
         </div>
       </header>
 
@@ -301,7 +301,7 @@ export default function Inventario() {
                 onClick={() => setFiltroEstado('agotado')}
                 style={{
                   padding: '8px 16px', border: 'none', borderRadius: '8px',
-                  background: 'rgba(255,255,255,0.2)', color: 'var(--k-text)', cursor: 'pointer',
+                  background: 'var(--k-overlay-strong)', color: 'var(--k-text)', cursor: 'pointer',
                   fontWeight: '700', fontSize: '12px',
                 }}
               >Ver Agotados</button>

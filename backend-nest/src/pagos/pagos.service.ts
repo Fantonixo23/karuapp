@@ -327,12 +327,13 @@ export class PagosService {
     usuarioId: number,
   ) {
     const idempotencyKey = this.texto(datos?.idempotency_key, 120);
+    const clavePorPago = (indice: number) => `${idempotencyKey}-${indice + 1}`;
     if (idempotencyKey) {
       const previo = await tx
         .selectFrom('pagos')
         .select(['id', 'monto_pyg', 'estado', 'metodo_pago'])
         .where('restaurante_id', '=', restauranteId)
-        .where('idempotency_key', '=', idempotencyKey)
+        .where('idempotency_key', 'in', [idempotencyKey, clavePorPago(0)])
         .executeTakeFirst();
       if (previo) throw new BadRequestException('Este cobro ya fue registrado (clave de idempotencia duplicada)');
     }
@@ -373,7 +374,8 @@ export class PagosService {
     let vueltoTotal = 0;
     let totalRecibido = 0;
 
-    for (const crudo of crudos) {
+    for (let indice = 0; indice < crudos.length; indice++) {
+      const crudo = crudos[indice];
       const nombre = this.texto(crudo?.metodo_pago || crudo?.metodo || 'efectivo', 120);
       const metodo = porNombre.get(nombre.toLowerCase());
       if (metodo && (!metodo.activo || !metodo.disponible_interno)) {
@@ -430,7 +432,7 @@ export class PagosService {
           operador_id: usuarioId || null,
           observaciones: this.texto(crudo?.observaciones, 500),
           datos: JSON.stringify(datosPago),
-          idempotency_key: idempotencyKey || null,
+          idempotency_key: idempotencyKey ? clavePorPago(indice) : null,
         })
         .returningAll()
         .executeTakeFirstOrThrow();

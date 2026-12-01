@@ -87,7 +87,7 @@ export default function LicenseBanner() {
           <p style={{ fontSize: '18px', marginTop: '15px', opacity: 0.9 }}>
             {license.mensaje || 'Su licencia ha vencido. Contacte al administrador.'}
           </p>
-          <div style={{ marginTop: '30px', padding: '20px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+          <div style={{ marginTop: '30px', padding: '20px', background: 'var(--k-overlay-strong)', borderRadius: '10px' }}>
             <p style={{ fontSize: '14px', margin: '5px 0' }}>Contacte a KaruApp para renovar</p>
             <p style={{ fontSize: '14px', margin: '5px 0' }}>Solicite renovación de licencia</p>
           </div>
@@ -168,7 +168,7 @@ export default function LicenseBanner() {
             <button
               onClick={() => setMinimized(true)}
               style={{
-                background: 'rgba(255,255,255,0.2)', border: 'none',
+                background: 'var(--k-overlay-strong)', border: 'none',
                 color: 'var(--k-text)', cursor: 'pointer', padding: '2px 8px',
                 borderRadius: '10px', fontSize: '16px'
               }}
@@ -202,7 +202,7 @@ export default function LicenseBanner() {
               </div>
               <div style={{
                 width: '100%', height: '6px',
-                background: 'rgba(255,255,255,0.2)',
+                background: 'var(--k-overlay-strong)',
                 borderRadius: '10px', overflow: 'hidden'
               }}>
                 <div style={{

@@ -32,8 +32,8 @@ export default function Carta() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Link to="/app/inicio" style={{
             width: '36px', height: '36px', border: '1px solid var(--k-border)',
-            borderRadius: '8px', background: 'rgba(255,255,255,0.06)',
-            color: 'rgba(255,255,255,0.8)', fontSize: '18px', cursor: 'pointer',
+            borderRadius: '8px', background: 'var(--k-overlay)',
+            color: 'var(--k-text-muted)', fontSize: '18px', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
           }}><span className="material-icons">home</span></Link>
           <img src="/logo.png" alt="KaruApp" style={{ width: '28px', height: '28px', borderRadius: '10px' }} />
@@ -44,10 +44,10 @@ export default function Carta() {
           <UserButton slim />
           <button onClick={toggleDarkMode} style={{
             width: '36px', height: '36px', border: '1px solid var(--k-border)',
-            borderRadius: '8px', background: 'rgba(255,255,255,0.06)',
-            color: 'rgba(255,255,255,0.8)', fontSize: '18px', cursor: 'pointer',
+            borderRadius: '8px', background: 'var(--k-overlay)',
+            color: 'var(--k-text-muted)', fontSize: '18px', cursor: 'pointer',
           }}>
-            <span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span>
+            <span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span>
           </button>
         </div>
       </header>

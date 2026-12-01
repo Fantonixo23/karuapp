@@ -310,8 +310,8 @@ export default function Productos() {
     },
     btn: {
       width: '36px', height: '36px', border: '1px solid var(--k-border)',
-      borderRadius: '8px', background: 'rgba(255,255,255,0.06)',
-      color: 'rgba(255,255,255,0.8)', fontSize: '18px', cursor: 'pointer',
+      borderRadius: '8px', background: 'var(--k-overlay)',
+      color: 'var(--k-text-muted)', fontSize: '18px', cursor: 'pointer',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       textDecoration: 'none', transition: 'all 0.15s',
     },
@@ -329,7 +329,7 @@ export default function Productos() {
     catBtn: (active) => ({
       padding: '6px 14px', border: 'none', borderRadius: '8px',
       cursor: 'pointer', whiteSpace: 'nowrap', fontSize: '12px', fontWeight: '600',
-      background: active ? '#E53935' : '#2a2a2a',
+      background: active ? '#E53935' : 'var(--k-surface-2)',
       color: active ? 'white' : '#ccc',
     }),
     grid: {
@@ -411,7 +411,7 @@ export default function Productos() {
         <div style={{ display: 'flex', gap: '10px' }}>
           {!isMobile && <FullscreenButton />}
           <UserButton />
-          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
         </div>
       </header>
 

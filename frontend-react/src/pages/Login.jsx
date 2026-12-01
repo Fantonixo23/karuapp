@@ -7,13 +7,13 @@ const DOMINIOS_VALIDOS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com'
 const inputStyle = {
   width: '100%', padding: '12px 44px 12px 16px', borderRadius: '10px',
   border: '1px solid var(--k-border)',
-  background: 'rgba(255,255,255,0.04)',
+  background: 'var(--k-overlay)',
   color: 'var(--k-text)', fontSize: '15px', outline: 'none',
   boxSizing: 'border-box',
   fontFamily: "'Inter', 'Roboto', sans-serif",
 }
 
-const labelStyle = { color: 'rgba(255,255,255,0.5)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }
+const labelStyle = { color: 'var(--k-text-secondary)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }
 
 function InputPass({ value, onChange, placeholder, show, toggleShow, label }) {
   return (
@@ -30,7 +30,7 @@ function InputPass({ value, onChange, placeholder, show, toggleShow, label }) {
         <span className="material-icons" onClick={toggleShow}
           style={{
             position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
-            color: 'rgba(255,255,255,0.3)', cursor: 'pointer', fontSize: '20px',
+            color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '20px',
             userSelect: 'none',
           }}>
           {show ? 'visibility_off' : 'visibility'}
@@ -56,7 +56,7 @@ function PasswordStrength({ password }) {
 
   return (
     <div style={{ marginBottom: '14px', marginTop: '-8px' }}>
-      <div style={{ height: '4px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+      <div style={{ height: '4px', borderRadius: '10px', background: 'var(--k-overlay-strong)', overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: '10px', transition: 'width 0.2s, background 0.2s' }} />
       </div>
       <p style={{ color, fontSize: '11px', margin: '3px 0 0', fontWeight: 500 }}>{label}</p>
@@ -236,7 +236,7 @@ export default function Login() {
     input: {
       width: '100%', padding: '12px 16px', borderRadius: '10px',
       border: '1px solid var(--k-border)',
-      background: 'rgba(255,255,255,0.04)',
+      background: 'var(--k-overlay)',
       color: 'var(--k-text)', fontSize: '15px', outline: 'none',
       boxSizing: 'border-box',
       fontFamily: "'Inter', 'Roboto', sans-serif",
@@ -256,7 +256,7 @@ export default function Login() {
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <span className="material-icons" style={{ fontSize: '48px', color: '#66bb6a' }}>check_circle</span>
             <h2 style={{ color: 'var(--k-text)', fontSize: '18px', margin: '12px 0 6px' }}>Cuenta creada</h2>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', margin: '0', lineHeight: 1.7 }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', margin: '0', lineHeight: 1.7 }}>
               Tu cuenta quedó verificada. <strong style={{ color: 'var(--k-text)' }}>{regNombre}</strong> ya está activo con una <strong style={{ color: '#66bb6a' }}>prueba gratuita de 7 días</strong>. Podés iniciar sesión ahora mismo.
             </p>
           </div>
@@ -276,14 +276,14 @@ export default function Login() {
             <button type="button" onClick={() => { setVerifyStep(false); setVerifyCode(''); setError(''); setShowRegister(true) }}
               style={{
                 position: 'absolute', left: 0, top: 0,
-                background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)',
+                background: 'none', border: 'none', color: 'var(--k-text-secondary)',
                 cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center',
               }}>
               <span className="material-icons" style={{ fontSize: '24px' }}>arrow_back</span>
             </button>
             <span className="material-icons" style={{ fontSize: '48px', color: 'var(--k-primary)', marginBottom: '8px' }}>mail</span>
             <h2 style={{ color: 'var(--k-text)', fontSize: '18px', margin: '0 0 6px' }}>Activá tu cuenta</h2>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', margin: '0' }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', margin: '0' }}>
               Te enviamos un código a tu email.
             </p>
             {verifyDevCode && (
@@ -315,7 +315,7 @@ export default function Login() {
               {verificando ? 'Verificando...' : 'Activar cuenta'}
             </button>
           </form>
-          <p style={{ textAlign: 'center', marginTop: '16px', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>
+          <p style={{ textAlign: 'center', marginTop: '16px', color: 'var(--k-text-secondary)', fontSize: '12px' }}>
             <button type="button" onClick={handleReenviar}
               style={{ background: 'none', border: 'none', color: 'var(--k-primary)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, fontFamily: 'inherit' }}>
               Reenviar código
@@ -332,7 +332,7 @@ export default function Login() {
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <img src="/logo.png" alt="KaruApp" style={{ width: '56px', height: '56px', borderRadius: '14px', marginBottom: '12px' }} />
           <h1 style={{ color: 'var(--k-text)', fontSize: '24px', fontWeight: 700, margin: 0 }}><span>Karu</span><span style={{ color: 'var(--k-primary)' }}>App</span></h1>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', marginTop: '4px' }}>Sistema POS para restaurantes</p>
+          <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', marginTop: '4px' }}>Sistema POS para restaurantes</p>
         </div>
 
         {(error || forgotMsg) && (
@@ -354,13 +354,13 @@ export default function Login() {
             <button type="submit" style={s.btn} disabled={loading}>
               {loading ? 'Ingresando...' : 'Ingresar'}
             </button>
-            <p style={{ textAlign: 'center', marginTop: '16px', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>
+            <p style={{ textAlign: 'center', marginTop: '16px', color: 'var(--k-text-secondary)', fontSize: '12px' }}>
               <button type="button" onClick={() => { setForgotStep('email'); setForgotEmail(email); setError(''); setForgotMsg('') }}
                 style={{ background: 'none', border: 'none', color: 'var(--k-primary)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, fontFamily: 'inherit' }}>
                 ¿Olvidó su contraseña?
               </button>
             </p>
-            <p style={{ textAlign: 'center', marginTop: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>
+            <p style={{ textAlign: 'center', marginTop: '8px', color: 'var(--k-text-secondary)', fontSize: '12px' }}>
               ¿No tenés cuenta?{' '}
               <button type="button" onClick={() => { setShowRegister(true); setError('') }}
                 style={{ background: 'none', border: 'none', color: 'var(--k-primary)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, fontFamily: 'inherit' }}>
@@ -379,7 +379,7 @@ export default function Login() {
             <div style={{ marginBottom: '14px' }}>
               <label style={labelStyle}>EMAIL</label>
               <input style={s.input} type="email" placeholder="admin@gmail.com" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} />
-              <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '11px', margin: '4px 0 0' }}>
+              <p style={{ color: 'var(--k-text-secondary)', fontSize: '11px', margin: '4px 0 0' }}>
                 Solo Gmail, Hotmail, Outlook, Yahoo, iCloud
               </p>
             </div>
@@ -389,7 +389,7 @@ export default function Login() {
             <button type="submit" style={s.btn} disabled={loading}>
               {loading ? 'Creando cuenta...' : 'Crear cuenta gratis'}
             </button>
-            <p style={{ textAlign: 'center', marginTop: '16px', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>
+            <p style={{ textAlign: 'center', marginTop: '16px', color: 'var(--k-text-secondary)', fontSize: '12px' }}>
               ¿Ya tenés cuenta?{' '}
               <button type="button" onClick={() => { setShowRegister(false); setError('') }}
                 style={{ background: 'none', border: 'none', color: 'var(--k-primary)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, fontFamily: 'inherit' }}>
@@ -402,7 +402,7 @@ export default function Login() {
         {forgotStep === 'email' && (
           <form onSubmit={handleForgotEmail}>
             <h3 style={{ color: 'var(--k-text)', fontSize: '16px', margin: '0 0 6px' }}>¿Olvidaste tu contraseña?</h3>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', margin: '0 0 20px' }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '12px', margin: '0 0 20px' }}>
               Te enviamos un código a tu email.
             </p>
             <div style={{ marginBottom: '20px' }}>
@@ -414,7 +414,7 @@ export default function Login() {
             </button>
             <p style={{ textAlign: 'center', marginTop: '16px' }}>
               <button type="button" onClick={() => { setForgotStep(null); setError(''); setForgotMsg('') }}
-                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
                 Volver
               </button>
             </p>
@@ -424,7 +424,7 @@ export default function Login() {
         {forgotStep === 'code' && (
           <form onSubmit={handleVerifyCode}>
             <h3 style={{ color: 'var(--k-text)', fontSize: '16px', margin: '0 0 6px' }}>Código de verificación</h3>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', margin: '0 0 20px' }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '12px', margin: '0 0 20px' }}>
               Ingresá el código de 6 dígitos que recibiste por email.
             </p>
             <div style={{ marginBottom: '20px' }}>
@@ -436,7 +436,7 @@ export default function Login() {
             </button>
             <p style={{ textAlign: 'center', marginTop: '16px' }}>
               <button type="button" onClick={() => { setForgotStep('email'); setError(''); setForgotMsg('') }}
-                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
                 Volver
               </button>
             </p>
@@ -446,7 +446,7 @@ export default function Login() {
         {forgotStep === 'newpass' && (
           <form onSubmit={handleResetPass}>
             <h3 style={{ color: 'var(--k-text)', fontSize: '16px', margin: '0 0 6px' }}>Nueva contraseña</h3>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', margin: '0 0 20px' }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '12px', margin: '0 0 20px' }}>
               Elegí una nueva contraseña para tu cuenta.
             </p>
             <div style={{ marginBottom: '20px' }}>
@@ -458,7 +458,7 @@ export default function Login() {
             </button>
             <p style={{ textAlign: 'center', marginTop: '16px' }}>
               <button type="button" onClick={() => { setForgotStep(null); setError(''); setForgotMsg('') }}
-                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
                 Volver
               </button>
             </p>

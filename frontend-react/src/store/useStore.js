@@ -1,24 +1,22 @@
 import { create } from 'zustand'
 import { apiRequest } from '../utils/api'
 
-// Migración de tema KaruApp: aplica una sola vez la identidad oscura a todos
-// los usuarios existentes; después se respeta la preferencia guardada.
-if (typeof window !== 'undefined') {
-  const THEME_VERSION = 'karuapp-theme-1'
-  if (localStorage.getItem('karuappThemeVersion') !== THEME_VERSION) {
-    localStorage.setItem('darkMode', 'true')
-    localStorage.setItem('karuappThemeVersion', THEME_VERSION)
-  }
+const aplicarTema = (enabled) => {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('dark', enabled)
+  document.body.classList.toggle('dark', enabled)
+  document.documentElement.dataset.theme = enabled ? 'dark' : 'light'
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', enabled ? '#121212' : '#F5F5F6')
 }
 
 const getInitialDarkMode = () => {
   if (typeof window === 'undefined') return true
   const saved = localStorage.getItem('darkMode')
-  if (saved === null) {
-    localStorage.setItem('darkMode', 'true')
-    return true
-  }
-  return saved !== 'false'
+  const enabled = saved === null ? true : saved === 'true'
+  if (saved === null) localStorage.setItem('darkMode', 'true')
+  aplicarTema(enabled)
+  return enabled
 }
 
 const getInitialLicense = () => {
@@ -78,13 +76,9 @@ export const useStore = create((set, get) => ({
 
   toggleDarkMode: () => {
     const newMode = !get().darkMode
-    localStorage.setItem('darkMode', newMode)
+    localStorage.setItem('darkMode', String(newMode))
+    aplicarTema(newMode)
     set({ darkMode: newMode })
-    if (newMode) {
-      document.body.classList.add('dark')
-    } else {
-      document.body.classList.remove('dark')
-    }
     window.dispatchEvent(new Event('darkModeChange'))
   },
 
@@ -92,25 +86,17 @@ export const useStore = create((set, get) => ({
     const saved = localStorage.getItem('darkMode')
     const enabled = saved === null ? true : saved === 'true'
     if (saved === null) localStorage.setItem('darkMode', 'true')
+    aplicarTema(enabled)
     set({ darkMode: enabled })
-    if (enabled) {
-      document.body.classList.add('dark')
-    } else {
-      document.body.classList.remove('dark')
-    }
   },
 
   syncDarkMode: () => {
-    const saved = localStorage.getItem('darkMode') === 'true'
+    const saved = localStorage.getItem('darkMode')
+    const enabled = saved === null ? true : saved === 'true'
     const current = get().darkMode
-    if (saved !== current) {
-      set({ darkMode: saved })
-      if (saved) {
-        document.body.classList.add('dark')
-      } else {
-        document.body.classList.remove('dark')
-      }
-    }
+    if (saved === null) localStorage.setItem('darkMode', 'true')
+    aplicarTema(enabled)
+    if (enabled !== current) set({ darkMode: enabled })
   },
 
   setLicense: (licenseData) => {

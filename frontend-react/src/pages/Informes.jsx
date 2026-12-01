@@ -182,8 +182,8 @@ export default function Informes() {
     },
     btn: {
       width: '36px', height: '36px', border: '1px solid var(--k-border)',
-      borderRadius: '8px', background: 'rgba(255,255,255,0.06)',
-      color: 'rgba(255,255,255,0.8)', fontSize: '18px', cursor: 'pointer',
+      borderRadius: '8px', background: 'var(--k-overlay)',
+      color: 'var(--k-text-muted)', fontSize: '18px', cursor: 'pointer',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       textDecoration: 'none', transition: 'all 0.15s'
     },
@@ -205,7 +205,7 @@ export default function Informes() {
       border: '1px solid var(--k-border)',
       borderRadius: '8px',
       background: 'var(--k-surface)',
-      color: 'rgba(255,255,255,0.8)',
+      color: 'var(--k-text-muted)',
       fontSize: '13px',
       cursor: 'pointer',
       outline: 'none',
@@ -213,7 +213,7 @@ export default function Informes() {
   }
 
   const textColor = '#fff'
-  const gridColor = 'rgba(255, 255, 255, 0.12)'
+  const gridColor = 'var(--k-overlay-strong)'
 
   const datosGraficoVentas = {
     labels: ventasDia.map(v => v.fecha ? new Date(v.fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' }) : ''),
@@ -400,7 +400,7 @@ export default function Informes() {
           </select>
           <button onClick={() => setModalHistorial(true)} style={{
             padding: '8px 14px', border: '1px solid var(--k-border)', borderRadius: '8px',
-            background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)',
+            background: 'var(--k-overlay)', color: 'var(--k-text-muted)',
             cursor: 'pointer', fontSize: '13px', fontWeight: '600',
             display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap'
           }}>
@@ -408,7 +408,7 @@ export default function Informes() {
           </button>
           {!isMobile && <FullscreenButton />}
           <UserButton />
-          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span></button>
+          <button onClick={toggleDarkMode} style={s.btn}><span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span></button>
         </div>
       </header>
 
@@ -749,7 +749,7 @@ export default function Informes() {
                   {resultadosBusqueda.map((p) => (
                     <div key={p.id}>
                       <div onClick={() => setResultadoExpandido(resultadoExpandido === p.id ? null : p.id)}
-                        style={{ display: 'grid', gridTemplateColumns: '80px 100px 1fr 100px 100px 50px', padding: '10px 12px', cursor: 'pointer', borderBottom: `1px solid ${'var(--k-border)'}`, background: resultadoExpandido === p.id ? ('#2a2a2a') : 'transparent', alignItems: 'center' }}>
+                        style={{ display: 'grid', gridTemplateColumns: '80px 100px 1fr 100px 100px 50px', padding: '10px 12px', cursor: 'pointer', borderBottom: `1px solid ${'var(--k-border)'}`, background: resultadoExpandido === p.id ? 'var(--k-surface-2)' : 'transparent', alignItems: 'center' }}>
                         <span style={{ fontSize: '11px', color: 'var(--k-text-secondary)' }}>{formatearFechaHistorial(p.created_at)}</span>
                         <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--k-text)' }}>#{p.numero_orden}</span>
                         <div>

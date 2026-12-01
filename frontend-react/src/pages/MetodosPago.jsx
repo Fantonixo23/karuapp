@@ -214,7 +214,7 @@ export default function MetodosPago() {
     <div style={st.page}>
       <div style={st.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Link to="/app/configuracion" style={{ width: '36px', height: '36px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+          <Link to="/app/configuracion" style={{ width: '36px', height: '36px', border: '1px solid var(--k-border)', borderRadius: '8px', background: 'var(--k-overlay)', color: 'var(--k-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
             <span className="material-icons">arrow_back</span>
           </Link>
           <span className="material-icons" style={{ color: 'var(--k-primary)' }}>payments</span>

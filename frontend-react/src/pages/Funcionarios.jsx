@@ -30,8 +30,8 @@ const s = {
     height: '36px',
     border: '1px solid var(--k-border)',
     borderRadius: '8px',
-    background: 'rgba(255,255,255,0.06)',
-    color: 'rgba(255,255,255,0.8)',
+    background: 'var(--k-overlay)',
+    color: 'var(--k-text-muted)',
     fontSize: '18px',
     cursor: 'pointer',
     display: 'flex',
@@ -230,7 +230,7 @@ export default function Funcionarios() {
           <div style={s.overlayCard}>
             <span className="material-icons" style={{ fontSize: '48px', color: 'var(--k-primary)', marginBottom: '12px' }}>lock</span>
             <h2 style={{ color: 'var(--k-text)', fontSize: '18px', margin: '0 0 6px' }}>Verificación de seguridad</h2>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', margin: '0 0 24px' }}>
+            <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px', margin: '0 0 24px' }}>
               Para acceder a funcionarios, ingresá la clave de seguridad de 4 dígitos.
             </p>
 
@@ -268,7 +268,7 @@ export default function Funcionarios() {
                 </button>
                 <p style={{ marginTop: '12px' }}>
                   <button onClick={() => navigate('/app/inicio')}
-                    style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
+                    style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
                     Cancelar
                   </button>
                 </p>
@@ -285,7 +285,7 @@ export default function Funcionarios() {
                   style={{
                     width: '100%', padding: '12px 16px', borderRadius: '10px',
                     border: '1px solid var(--k-border)',
-                    background: 'rgba(255,255,255,0.04)', color: 'var(--k-text)',
+                    background: 'var(--k-overlay)', color: 'var(--k-text)',
                     fontSize: '20px', textAlign: 'center', letterSpacing: '8px',
                     outline: 'none', boxSizing: 'border-box',
                     marginBottom: '12px',
@@ -298,9 +298,9 @@ export default function Funcionarios() {
                 }}>
                   Verificar
                 </button>
-                <p style={{ marginTop: '12px', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>
+                <p style={{ marginTop: '12px', color: 'var(--k-text-secondary)', fontSize: '12px' }}>
                   <button onClick={() => { setError2FA(''); setCodigo2FA(''); setEsperandoCodigo(false) }}
-                    style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
+                    style={{ background: 'none', border: 'none', color: 'var(--k-text-secondary)', cursor: 'pointer', fontSize: '12px', fontFamily: 'inherit' }}>
                     Cancelar
                   </button>
                 </p>
@@ -320,7 +320,7 @@ export default function Funcionarios() {
           <div style={{ display: 'flex', gap: '8px' }}>
             <UserButton slim />
             <button onClick={toggleDarkMode} style={s.btnHeader}>
-              <span className="material-icons">{darkMode ? 'dark_mode' : 'light_mode'}</span>
+              <span className="material-icons">{darkMode ? 'light_mode' : 'dark_mode'}</span>
             </button>
             {verificado && (
               <button onClick={bloquear} title="Bloquear acceso" style={{
