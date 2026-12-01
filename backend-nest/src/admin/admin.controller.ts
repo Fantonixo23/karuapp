@@ -7,12 +7,16 @@ import { DatabaseService } from '../database/database.service';
 import { countInt } from '../database/agg';
 import { Actualizar } from '../database/database.types';
 import { AdminOnlyGuard } from './admin-only.guard';
+import { AdminUsuariosService } from './admin-usuarios.service';
 
 @Controller('api/admin')
 @UseGuards(JwtAuthGuard, RolesGuard, AdminOnlyGuard)
 @Roles('superadmin')
 export class AdminController {
-  constructor(private db: DatabaseService) {}
+  constructor(
+    private db: DatabaseService,
+    private usuarios: AdminUsuariosService,
+  ) {}
 
   @Get('restaurantes')
   async listarTodos() {
@@ -167,7 +171,12 @@ export class AdminController {
   }
 
   @Get('usuarios')
-  async listarUsuarios(@Query('q') q?: string) {
+  async listarUsuarios(
+    @Query('q') q?: string,
+    @Query('restaurante_id') restauranteId?: string,
+    @Query('rol') rol?: string,
+    @Query('activo') activo?: string,
+  ) {
     return this.db.run(async (db) => {
       let query = db
         .selectFrom('usuarios')
@@ -200,13 +209,56 @@ export class AdminController {
         );
       }
 
+      if (restauranteId === 'null' || restauranteId === 'sin') {
+        query = query.where('usuarios.restaurante_id', 'is', null);
+      } else if (restauranteId !== undefined && restauranteId !== '') {
+        const rid = Number(restauranteId);
+        if (!Number.isFinite(rid)) throw new BadRequestException('restaurante_id inválido');
+        query = query.where('usuarios.restaurante_id', '=', rid);
+      }
+
+      if (rol) query = query.where('usuarios.rol', '=', rol);
+
+      if (activo === 'true' || activo === 'false') {
+        query = query.where('usuarios.activo', '=', activo === 'true');
+      }
+
       return query.execute();
     });
   }
 
+  @Post('usuarios')
+  async crearUsuario(@Body() body: any, @CurrentUser('sub') actorId: number) {
+    return this.usuarios.crear(body, actorId);
+  }
+
+  @Patch('usuarios/:userId')
+  async editarUsuario(
+    @Param('userId') userId: string,
+    @Body() body: any,
+    @CurrentUser('sub') actorId: number,
+  ) {
+    return this.usuarios.editar(Number(userId), body, actorId);
+  }
+
+  @Post('usuarios/:userId/reset-password')
+  async resetPasswordUsuario(
+    @Param('userId') userId: string,
+    @Body() body: { password?: string },
+  ) {
+    return this.usuarios.resetPassword(Number(userId), body?.password);
+  }
+
   @Patch('usuarios/:userId/estado')
-  async cambiarEstadoUsuario(@Param('userId') userId: string, @Body() body: { activo: boolean }) {
+  async cambiarEstadoUsuario(
+    @Param('userId') userId: string,
+    @Body() body: { activo: boolean },
+    @CurrentUser('sub') actorId: number,
+  ) {
     if (typeof body.activo !== 'boolean') throw new BadRequestException('El campo "activo" es requerido');
+    if (Number(userId) === actorId && body.activo === false) {
+      throw new BadRequestException('No podés desactivar tu propia cuenta');
+    }
 
     const data: Actualizar<'usuarios'> = { activo: body.activo, updated_at: new Date() };
     return this.db.run(async (db) =>
@@ -220,7 +272,11 @@ export class AdminController {
   }
 
   @Delete('usuarios/:userId')
-  async eliminarUsuario(@Param('userId') userId: string) {
+  async eliminarUsuario(@Param('userId') userId: string, @CurrentUser('sub') actorId: number) {
+    if (Number(userId) === actorId) {
+      throw new BadRequestException('No podés eliminar tu propia cuenta');
+    }
+
     return this.db.transaction(
       async (tx) => {
         const usuario = await tx
