@@ -89,7 +89,7 @@ export default function App() {
     <FullscreenProvider>
       <Routes>
         <Route path="/login" element={LOGIN_HABILITADO ? <Login /> : <LoginDisabled />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/login" element={LOGIN_HABILITADO ? <AdminLogin /> : <LoginDisabled />} />
         <Route path="/admin" element={<RequireRole rol="superadmin"><AdminDashboard /></RequireRole>} />
         <Route path="/admin/restaurantes/:id" element={<RequireRole rol="superadmin"><AdminRestauranteDetalle /></RequireRole>} />
         <Route path="/app/admin" element={<RequireRole rol="superadmin"><AdminUsuarios /></RequireRole>} />
