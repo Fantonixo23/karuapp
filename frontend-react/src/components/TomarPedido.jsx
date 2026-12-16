@@ -172,6 +172,7 @@ export default function TomarPedido({ mesa, onVolver, usuario, pedidoExistente, 
       variante: item.variante,
       nota: item.nota,
       precio: item.precio,
+      destino: destinoPedido,
     }))
 
     try {
