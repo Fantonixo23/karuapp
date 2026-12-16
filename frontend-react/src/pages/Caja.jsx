@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import FullscreenButton from '../components/FullscreenButton'
@@ -418,13 +418,19 @@ export default function Caja() {
   const cambiarPago = (idx, key, value) => {
     setPagosCaja((prev) => {
       const next = prev.map((p, i) => (i === idx ? { ...p, [key]: value } : p))
-      // En pago mixto (2 métodos), al editar un importe se autocalcula el sobrante en la otra fila.
-      if (key === 'monto' && next.length === 2) {
+      if (key === 'monto' && next.length >= 2) {
         const total = Math.round(totalConPropina)
-        const montoEditado = Math.round(Number(value) || 0)
-        const otroIdx = idx === 0 ? 1 : 0
-        const restante = Math.max(0, total - montoEditado)
-        next[otroIdx] = { ...next[otroIdx], monto: String(restante) }
+        // Ajustar la última fila (o la otra, si son 2) como sobrante de las demás.
+        const targetIdx = idx === next.length - 1 ? 0 : next.length - 1
+        const sumaOtros = next.reduce((sum, p, i) => i === targetIdx ? sum : sum + (Math.round(Number(p.monto)) || 0), 0)
+        const restante = Math.max(0, total - sumaOtros)
+        next[targetIdx] = { ...next[targetIdx], monto: String(restante) }
+        if (esEfectivo(next[targetIdx].metodo_pago)) {
+          const rec = Math.round(Number(next[targetIdx].monto_recibido) || 0)
+          if (rec === 0 || rec === Math.round(Number(prev[targetIdx]?.monto) || 0)) {
+            next[targetIdx].monto_recibido = String(restante)
+          }
+        }
       }
       return next
     })

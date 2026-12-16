@@ -1028,6 +1028,9 @@ export class PedidosService {
         precio = Math.round(precioManual * 100) / 100;
       }
 
+      const destinoItem = item.destino === 'barra' || item.destino === 'cocina'
+        ? item.destino
+        : ((producto as any).destino === 'barra' ? 'barra' : 'cocina');
       itemsValidados.push({
         producto_id: producto.id,
         producto_nombre: (producto as any).nombre || '',
@@ -1036,7 +1039,7 @@ export class PedidosService {
         precio,
         variante: item.variante || null,
         nota: item.nota || '',
-        destino: (producto as any).destino === 'barra' ? 'barra' : 'cocina',
+        destino: destinoItem,
       });
     }
     return itemsValidados;

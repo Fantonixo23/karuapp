@@ -25,6 +25,7 @@ export default function TomarPedido({ mesa, onVolver, usuario, pedidoExistente, 
   const [motivoCancelacion, setMotivoCancelacion] = useState('')
   const [cargandoCancelar, setCargandoCancelar] = useState(false)
   const [mensajeError, setMensajeError] = useState('')
+  const [destinoPedido, setDestinoPedido] = useState('cocina')
   const [pagina, setPagina] = useState(1)
   const [sidebarDerAbierto, setSidebarDerAbierto] = useState(false)
   const catBarRef = useRef(null)
@@ -209,6 +210,7 @@ export default function TomarPedido({ mesa, onVolver, usuario, pedidoExistente, 
       variante: item.variante,
       nota: item.nota,
       precio: item.precio,
+      destino: destinoPedido,
     }))
 
     try {
@@ -653,10 +655,19 @@ export default function TomarPedido({ mesa, onVolver, usuario, pedidoExistente, 
       {modalConfirmarCocina && (
         <div style={{ ...styles.modalOverlay, zIndex: 500 }}>
           <div style={{ ...styles.modalCard, padding: '24px', textAlign: 'center' }}>
-            <div style={{ fontSize: '48px', marginBottom: '10px' }}><span className="material-icons" style={{ fontSize: '48px' }}>{esEdicion ? 'edit' : 'restaurant_menu'}</span></div>
-            <h3 style={{ color: 'var(--k-text)', margin: '0 0 6px' }}>{esEdicion ? 'Actualizar Pedido?' : 'Enviar a Cocina?'}</h3>
+            <div style={{ fontSize: '48px', marginBottom: '10px' }}><span className="material-icons" style={{ fontSize: '48px' }}>{esEdicion ? 'edit' : (destinoPedido === 'barra' ? 'local_bar' : 'restaurant_menu')}</span></div>
+            <h3 style={{ color: 'var(--k-text)', margin: '0 0 6px' }}>{esEdicion ? 'Actualizar Pedido?' : `Enviar a ${destinoPedido === 'barra' ? 'Barra' : 'Cocina'}?`}</h3>
             {mesa && <p style={{ color: 'var(--k-text-secondary)', fontSize: '14px' }}>Mesa: {mesa.numero}</p>}
-            {esEdicion && <p style={{ color: 'var(--k-primary)', fontSize: '12px' }}>Los items modificados se enviaran a cocina</p>}
+            {!esEdicion && (
+              <div style={{ margin: '10px 0 6px', textAlign: 'left' }}>
+                <div style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginBottom: '6px', fontWeight: '600' }}>Enviar a</div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button onClick={() => setDestinoPedido('cocina')} style={{ flex: 1, padding: '10px', borderRadius: '10px', border: `2px solid ${destinoPedido === 'cocina' ? '#E53935' : 'var(--k-border)'}`, background: destinoPedido === 'cocina' ? 'rgba(229,57,53,0.15)' : 'var(--k-surface-2)', color: 'var(--k-text)', fontWeight: '700', cursor: 'pointer' }}>Cocina</button>
+                  <button onClick={() => setDestinoPedido('barra')} style={{ flex: 1, padding: '10px', borderRadius: '10px', border: `2px solid ${destinoPedido === 'barra' ? '#3B82F6' : 'var(--k-border)'}`, background: destinoPedido === 'barra' ? 'rgba(59,130,246,0.15)' : 'var(--k-surface-2)', color: 'var(--k-text)', fontWeight: '700', cursor: 'pointer' }}>Barra</button>
+                </div>
+              </div>
+            )}
+            {esEdicion && <p style={{ color: 'var(--k-primary)', fontSize: '12px' }}>Los items modificados se enviarán a {destinoPedido === 'barra' ? 'barra' : 'cocina'}</p>}
             <p style={{ color: 'var(--k-text-secondary)', fontSize: '13px' }}>{carrito.length} item(s) · Total: {formatGuarani(totalCarrito)}</p>
             <div style={{ display: 'flex', gap: '10px', marginTop: '16px', justifyContent: 'center' }}>
               <button onClick={() => setModalConfirmarCocina(false)} style={{
