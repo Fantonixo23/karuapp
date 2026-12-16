@@ -10,6 +10,7 @@ import { MesasModule } from './mesas/mesas.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { PedidosModule } from './pedidos/pedidos.module';
 import { CocinaModule } from './cocina/cocina.module';
+import { BarraModule } from './barra/barra.module';
 import { CajaModule } from './caja/caja.module';
 import { FacturacionModule } from './facturacion/facturacion.module';
 import { InventarioModule } from './inventario/inventario.module';
@@ -36,6 +37,7 @@ import { RlsContextInterceptor } from './common/interceptors/rls-context.interce
     UsuariosModule,
     PedidosModule,
     CocinaModule,
+    BarraModule,
     CajaModule,
     FacturacionModule,
     InventarioModule,

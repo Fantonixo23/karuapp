@@ -1,6 +1,7 @@
 export const ALL_AREAS = [
   { path: '/app/mesas', icon: 'table_restaurant', label: 'Mesas', desc: 'Gestionar mesas', modulo: 'mesas' },
   { path: '/app/cocina', icon: 'restaurant', label: 'Cocina', desc: 'Pedidos en cocina', modulo: 'cocina' },
+  { path: '/app/barra', icon: 'local_bar', label: 'Barra', desc: 'Pedidos de barra', modulo: 'barra' },
   { path: '/app/caja', icon: 'point_of_sale', label: 'Caja', desc: 'Cobros y facturas', modulo: 'caja' },
   { path: '/app/delivery', icon: 'delivery_dining', label: 'Delivery', desc: 'Pedidos a domicilio', modulo: 'delivery' },
   { path: '/app/informes', icon: 'analytics', label: 'Informes', desc: 'Reportes y ventas', modulo: 'informes' },
@@ -22,11 +23,11 @@ export const ROL_INFO = {
 }
 
 export const MODULOS_POR_ROL = {
-  superadmin: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
-  administrador: ['inicio', 'mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
-  cajero:        ['inicio', 'mesas', 'caja', 'delivery', 'cocina', 'carta'],
-  mesero:        ['inicio', 'mesas', 'cocina', 'carta'],
-  cocina:        ['inicio', 'cocina'],
+  superadmin: ['inicio', 'mesas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
+  administrador: ['inicio', 'mesas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
+  cajero:        ['inicio', 'mesas', 'caja', 'delivery', 'cocina', 'barra', 'carta'],
+  mesero:        ['inicio', 'mesas', 'cocina', 'barra', 'carta'],
+  cocina:        ['inicio', 'cocina', 'barra'],
 }
 
 export const MOBILE_HIDDEN_MODULES = ['caja', 'informes', 'configuracion', 'funcionarios', 'metodosPago']

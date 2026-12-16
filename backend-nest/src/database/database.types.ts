@@ -79,6 +79,7 @@ export interface DB {
     imagen_archivo: string | null;
     variantes: Json | null;
     iva: ColumnType<number, number | undefined, number>;
+    destino: ColumnType<string, string | undefined, string>;
     created_at: Timestamp;
     updated_at: Timestamp;
   };

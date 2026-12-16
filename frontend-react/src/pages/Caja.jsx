@@ -416,15 +416,54 @@ export default function Caja() {
     setIdempotencyKey('')
   }
   const cambiarPago = (idx, key, value) => {
-    setPagosCaja((prev) => prev.map((p, i) => (i === idx ? { ...p, [key]: value } : p)))
+    setPagosCaja((prev) => {
+      const next = prev.map((p, i) => (i === idx ? { ...p, [key]: value } : p))
+      // En pago mixto (2 métodos), al editar un importe se autocalcula el sobrante en la otra fila.
+      if (key === 'monto' && next.length === 2) {
+        const total = Math.round(totalConPropina)
+        const montoEditado = Math.round(Number(value) || 0)
+        const otroIdx = idx === 0 ? 1 : 0
+        const restante = Math.max(0, total - montoEditado)
+        next[otroIdx] = { ...next[otroIdx], monto: String(restante) }
+      }
+      return next
+    })
   }
   const agregarPago = () => {
-    const restante = Math.max(0, Math.round(totalConPropina) - totalPagosCaja())
+    const total = Math.round(totalConPropina)
+    const actual = totalPagosCaja()
+    const restante = Math.max(0, total - actual)
     const siguiente = metodosDisponibles.find((m) => !esEfectivo(m.nombre))?.nombre || 'tarjeta_credito'
-    setPagosCaja((prev) => [...prev, { metodo_pago: siguiente, monto: String(restante), monto_recibido: '', referencia: '', marca_tarjeta: '', ultimos_4: '', cuotas: '1', terminal: '', proveedor: '' }])
+    setPagosCaja((prev) => {
+      if (prev.length === 1) {
+        const montoActual = Math.round(Number(prev[0]?.monto) || 0)
+        // Si la primera fila ya cubre el total, partir a la mitad para facilitar el pago mixto.
+        // Si el usuario ya ingresó un monto parcial, el segundo método toma el sobrante.
+        if (montoActual >= total && total > 0) {
+          const mitad = Math.floor(total / 2)
+          const resto = Math.max(0, total - mitad)
+          const primera = { ...prev[0], monto: String(mitad) }
+          if (esEfectivo(primera.metodo_pago)) primera.monto_recibido = String(mitad)
+          return [primera, { metodo_pago: siguiente, monto: String(resto), monto_recibido: '', referencia: '', marca_tarjeta: '', ultimos_4: '', cuotas: '1', terminal: '', proveedor: '' }]
+        }
+        const resto = Math.max(0, total - montoActual)
+        return [...prev, { metodo_pago: siguiente, monto: String(resto), monto_recibido: '', referencia: '', marca_tarjeta: '', ultimos_4: '', cuotas: '1', terminal: '', proveedor: '' }]
+      }
+      return [...prev, { metodo_pago: siguiente, monto: String(restante), monto_recibido: '', referencia: '', marca_tarjeta: '', ultimos_4: '', cuotas: '1', terminal: '', proveedor: '' }]
+    })
   }
   const quitarPago = (idx) => {
-    setPagosCaja((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev))
+    setPagosCaja((prev) => {
+      if (prev.length <= 1) return prev
+      const next = prev.filter((_, i) => i !== idx)
+      // Si queda una sola fila, se le asigna el total completo.
+      if (next.length === 1) {
+        const total = Math.round(totalConPropina)
+        next[0] = { ...next[0], monto: String(total) }
+        if (esEfectivo(next[0].metodo_pago)) next[0].monto_recibido = String(total)
+      }
+      return next
+    })
   }
   const nuevaClaveIdempotencia = () => `${Date.now()}-${Math.floor(Math.random() * 1000000)}`
   const hayErrorPagos = () => {

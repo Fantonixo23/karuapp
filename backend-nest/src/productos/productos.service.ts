@@ -18,6 +18,7 @@ const PRODUCTO_CON_RELACIONES = (qb: any) =>
       'productos.imagen_archivo',
       'productos.variantes',
       'productos.iva',
+      'productos.destino',
       'productos.created_at',
       'productos.updated_at',
       'categorias.nombre as categoria_nombre',
@@ -120,6 +121,7 @@ export class ProductosService {
           imagen: data.imagen ?? null,
           variantes: data.variantes ? JSON.stringify(data.variantes) : null,
           iva: data.iva || 10,
+          destino: data.destino === 'barra' ? 'barra' : 'cocina',
         })
         .returning('id')
         .executeTakeFirstOrThrow();
@@ -150,6 +152,7 @@ export class ProductosService {
           ...(data.imagen !== undefined && { imagen: data.imagen }),
           ...(data.variantes !== undefined && { variantes: data.variantes ? JSON.stringify(data.variantes) : null }),
           ...(data.iva !== undefined && { iva: data.iva }),
+          ...(data.destino !== undefined && { destino: data.destino === 'barra' ? 'barra' : 'cocina' }),
           updated_at: new Date(),
         })
         .where('id', '=', id)

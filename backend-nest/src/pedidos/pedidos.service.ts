@@ -27,7 +27,8 @@ interface ItemPedido {
   precio: number;
   variante: string | null;
   nota: string;
-  gramos?: number;
+  gramos?: number; // autoservicio por peso: gramos declarados
+  destino?: string; // 'cocina' | 'barra'
 }
 
 const PEDIDO_CON_RELACIONES = (qb: any) =>
@@ -993,6 +994,7 @@ export class PedidosService {
           variante: item.variante || null,
           nota: item.nota || '',
           gramos: Number.isFinite(gramosManual) && gramosManual > 0 ? Math.round(gramosManual) : undefined,
+          destino: 'cocina',
         });
         continue;
       }
@@ -1001,13 +1003,13 @@ export class PedidosService {
         db
           .selectFrom('productos')
           .leftJoin('categorias', 'categorias.id', 'productos.categoria_id')
-          .select(['productos.id', 'productos.nombre', 'productos.precio', 'productos.disponible', 'categorias.nombre as categoria_nombre'])
+          .select(['productos.id', 'productos.nombre', 'productos.precio', 'productos.disponible', 'productos.destino', 'categorias.nombre as categoria_nombre'])
           .where('productos.id', '=', item.producto_id)
           .where('productos.restaurante_id', '=', restauranteId)
           .executeTakeFirst(),
       );
       if (!producto) throw new NotFoundException(`Producto ${item.producto_id} no encontrado`);
-      if (!producto.disponible) throw new BadRequestException(`El producto ${producto.nombre} no está disponible`);
+      if (!producto.disponible) throw new BadRequestException(`El producto ${producto.nombre} no estǭ disponible`);
 
       const cantidad = Number(item.cantidad);
       if (!Number.isFinite(cantidad) || cantidad <= 0) {
@@ -1021,19 +1023,20 @@ export class PedidosService {
       if (opciones.permitirPrecioManual && item.precio_manual === true) {
         const precioManual = Number(item.precio);
         if (!Number.isFinite(precioManual) || precioManual < 0) {
-          throw new BadRequestException(`El precio manual del producto ${producto.nombre} no es válido`);
+          throw new BadRequestException(`El precio manual del producto ${producto.nombre} no es vǭlido`);
         }
         precio = Math.round(precioManual * 100) / 100;
       }
 
       itemsValidados.push({
         producto_id: producto.id,
-        producto_nombre: producto.nombre,
+        producto_nombre: (producto as any).nombre || '',
         categoria_nombre: (producto.categoria_nombre as string | null) ?? null,
         cantidad: cantidadRedondeada,
         precio,
         variante: item.variante || null,
         nota: item.nota || '',
+        destino: (producto as any).destino === 'barra' ? 'barra' : 'cocina',
       });
     }
     return itemsValidados;

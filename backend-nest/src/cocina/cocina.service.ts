@@ -16,7 +16,7 @@ export class CocinaService {
   ) {}
 
   async listarPedidos(restauranteId: number) {
-    return this.db.run(async (db) =>
+    const rows = await this.db.run(async (db) =>
       db
         .selectFrom('pedidos')
         .leftJoin('mesas', 'mesas.id', 'pedidos.mesa_id')
@@ -41,6 +41,16 @@ export class CocinaService {
         .orderBy('pedidos.created_at', 'asc')
         .execute(),
     );
+
+    // Mostrar solo ítems de cocina (los de barra se ven en el módulo Barra).
+    // Ítems sin destino se consideran de cocina para compatibilidad.
+    return rows
+      .map((p: any) => {
+        const items = Array.isArray(p.items) ? p.items : [];
+        const itemsCocina = items.filter((it: any) => (it?.destino || 'cocina') !== 'barra');
+        return { ...p, items: itemsCocina };
+      })
+      .filter((p: any) => p.items.length > 0);
   }
 
   async cambiarEstado(restauranteId: number, id: number, estado: string) {

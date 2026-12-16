@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import FullscreenButton from '../components/FullscreenButton'
@@ -14,6 +14,7 @@ const FIELDS = {
   descripcion: '',
   precio: '',
   categoria_id: '',
+  destino: 'cocina',
   disponible: true,
   imagen: '',
   variantes: [],
@@ -29,6 +30,7 @@ export default function Productos() {
   const [productos, setProductos] = useState([])
   const [inventarios, setInventarios] = useState([])
   const [categoria, setCategoria] = useState('todas')
+  const [filtroDestino, setFiltroDestino] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
   const [cargando, setCargando] = useState(true)
   const [modal, setModal] = useState(null)
@@ -114,6 +116,9 @@ export default function Productos() {
     let filtrados = categoria === 'todas'
       ? productos
       : productos.filter(p => p.categoria_id === categoria)
+    if (filtroDestino !== 'todos') {
+      filtrados = filtrados.filter(p => (p.destino || 'cocina') === filtroDestino)
+    }
     if (busqueda.trim()) {
       const q = busqueda.toLowerCase()
       filtrados = filtrados.filter(p => p.nombre?.toLowerCase().includes(q))
@@ -129,6 +134,7 @@ export default function Productos() {
         descripcion: producto.descripcion || '',
         precio: String(producto.precio || ''),
         categoria_id: producto.categoria_id ? String(producto.categoria_id) : '',
+        destino: producto.destino || 'cocina',
         disponible: producto.disponible ?? true,
         imagen: producto.imagen || '',
         variantes: Array.isArray(producto.variantes) ? [...producto.variantes] : [],
@@ -231,6 +237,7 @@ export default function Productos() {
       descripcion: form.descripcion,
       precio: parseInt(form.precio, 10),
       categoria_id: form.categoria_id ? parseInt(form.categoria_id, 10) : null,
+      destino: form.destino || 'cocina',
       disponible: form.disponible,
       imagen: form.imagen,
       variantes: form.variantes.map(v => ({
@@ -440,23 +447,19 @@ export default function Productos() {
             onMouseUp={detenerDrag}
             onMouseLeave={detenerDrag}
           >
-            <button
-              key="todas"
-              style={s.catBtn(categoria === 'todas')}
-              onClick={() => setCategoria('todas')}
-            >Todas</button>
+            <button key="todas" style={s.catBtn(categoria === 'todas')} onClick={() => setCategoria('todas')}>Todas</button>
             {categorias.map((cat) => (
-              <button
-                key={cat.id}
-                style={s.catBtn(categoria === cat.id)}
-                onClick={() => setCategoria(cat.id)}
-              >{cat.nombre}</button>
+              <button key={cat.id} style={s.catBtn(categoria === cat.id)} onClick={() => setCategoria(cat.id)}>{cat.nombre}</button>
             ))}
-            <button
-              onClick={() => setModalCategorias(true)}
-              style={s.catBtn(false)}
-              title="Gestionar categorías"
-            ><span className="material-icons" style={{ fontSize: '18px' }}>category</span></button>
+            <button onClick={() => setModalCategorias(true)} style={s.catBtn(false)} title="Gestionar categorías"><span className="material-icons" style={{ fontSize: '18px' }}>category</span></button>
+            <span style={{ width: '1px', background: 'var(--k-border)', margin: '0 4px', flexShrink: 0 }} />
+            {[
+              { key: 'todos', label: 'Todos' },
+              { key: 'cocina', label: 'Cocina' },
+              { key: 'barra', label: 'Barra' },
+            ].map((d) => (
+              <button key={d.key} style={s.catBtn(filtroDestino === d.key)} onClick={() => setFiltroDestino(d.key)}>{d.label}</button>
+            ))}
           </div>
 
           {cargando ? (
@@ -485,9 +488,12 @@ export default function Productos() {
                       {formatGuarani(p.precio)}
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '11px', color: 'var(--k-text-secondary)' }}>
                           {p.categoria_nombre || 'Sin categoría'}
+                        </span>
+                        <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 6px', borderRadius: '6px', background: (p.destino || 'cocina') === 'barra' ? 'rgba(59,130,246,0.2)' : 'rgba(245,158,11,0.2)', color: (p.destino || 'cocina') === 'barra' ? '#60A5FA' : '#FBBF24' }}>
+                          {(p.destino || 'cocina') === 'barra' ? 'Barra' : 'Cocina'}
                         </span>
                       </div>
                       <span
@@ -595,6 +601,12 @@ export default function Productos() {
                 {categorias.map((cat) => (
                   <option key={cat.id} value={cat.id}>{cat.nombre}</option>
                 ))}
+              </select>
+
+              <label style={{ fontSize: '12px', color: 'var(--k-text-secondary)', marginBottom: '4px', display: 'block' }}>Destino de preparación</label>
+              <select style={s.select} value={form.destino || 'cocina'} onChange={(e) => handleChange('destino', e.target.value)}>
+                <option value="cocina">Cocina</option>
+                <option value="barra">Barra</option>
               </select>
             </div>
 
