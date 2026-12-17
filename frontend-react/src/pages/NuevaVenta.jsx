@@ -610,6 +610,12 @@ export default function NuevaVenta() {
                       <span className="material-icons" style={{ fontSize: '16px', verticalAlign: 'middle', marginRight: '4px' }}>swap_horiz</span>
                       Estado
                     </button>
+                    {mesaSeleccionada.estado === 'ocupada' && (
+                      <button onClick={() => cambiarEstado('disponible')} disabled={cargando} style={{ ...s.btnPrimario(false), background: 'linear-gradient(135deg, #607D8B, #455A64)', opacity: cargando ? 0.7 : 1 }}>
+                        <span className="material-icons" style={{ fontSize: '16px', verticalAlign: 'middle', marginRight: '4px' }}>meeting_room</span>
+                        Desocupar mesa
+                      </button>
+                    )}
                   </div>
                 </div>
               </>
