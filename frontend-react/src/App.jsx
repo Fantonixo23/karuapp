@@ -120,7 +120,7 @@ export default function App() {
             </Routes>
           </AuthGuard>
         } />
-        <Route path="*" element={<Navigate to="/app/inicio" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </FullscreenProvider>
   )
