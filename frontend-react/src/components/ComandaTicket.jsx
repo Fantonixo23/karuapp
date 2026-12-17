@@ -6,6 +6,13 @@ export default function ComandaTicket({ pedido, onClose, onImprimir }) {
   const paperSize = localStorage.getItem('pipper_paper_size') || '58mm'
   const ticketWidth = paperSize === '80mm' ? '280px' : '190px'
 
+  const mesaNum = pedido?.mesa_numero ?? pedido?.mesa?.numero ?? (typeof pedido?.mesa === 'object' ? null : pedido?.mesa)
+  const destinoLabel = pedido?.tipo_pedido === 'delivery'
+    ? 'DELIVERY'
+    : (pedido?.tipo_pedido === 'venta' || pedido?.tipo_pedido === 'autoservicio')
+      ? String(pedido?.tipo_pedido || '').toUpperCase()
+      : `Mesa ${mesaNum ?? '?'}`
+
   const handlePrint = async () => {
     if (imprimiendo) return
     setImprimiendo(true)
@@ -83,8 +90,8 @@ export default function ComandaTicket({ pedido, onClose, onImprimir }) {
       <div className="comanda-ticket" style={{ ...styles.ticket, width: ticketWidth, minWidth: ticketWidth }} onClick={(e) => e.stopPropagation()}>
         <div style={styles.header}>
           <h2 style={styles.title}>COMANDA</h2>
-          <p style={styles.subtitle}>Pedido de Cocina</p>
-          <p style={styles.numero}>#{pedido?.numero_orden || '001'}</p>
+          <p style={styles.subtitle}>{destinoLabel}</p>
+          <p style={styles.numero}>#{pedido?.numero_orden || pedido?.id || '---'}</p>
           <p style={styles.fecha}>{formatFecha(pedido?.created_at)} - {formatHora(pedido?.created_at)}</p>
         </div>
 
@@ -129,7 +136,7 @@ export default function ComandaTicket({ pedido, onClose, onImprimir }) {
           ) : (
             <div style={styles.row}>
               <span style={styles.label}>MESA:</span>
-              <span style={{ ...styles.value, fontWeight: 'bold', fontSize: '15px' }}>{pedido?.mesa || '?'}</span>
+              <span style={{ ...styles.value, fontWeight: 'bold', fontSize: '15px' }}>{mesaNum ?? '?'}</span>
             </div>
           )}
           {pedido?.mesero_nombre && (
