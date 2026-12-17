@@ -64,19 +64,22 @@ export default function Inicio() {
   }, [])
 
   const cargarStats = async () => {
-    const [ventasRes, mesasRes, pedidosRes] = await Promise.all([
+    const [ventasRes, mesasRes, pedidosRes, reservasRes] = await Promise.all([
       fetch(`${API_URL}/informes/ventas-hoy`).catch(() => null),
       fetch(`${API_URL}/mesas`).catch(() => null),
       fetch(`${API_URL}/cocina/pedidos/`).catch(() => null),
+      fetch(`${API_URL}/reservas/resumen`).catch(() => null),
     ])
     const ventas = ventasRes?.ok ? await ventasRes.json() : null
     const mesas = mesasRes?.ok ? await mesasRes.json() : null
     const pedidos = pedidosRes?.ok ? await pedidosRes.json() : null
+    const reservas = reservasRes?.ok ? await reservasRes.json() : null
     setStats({
       total_hoy: ventas?.data?.monto_total || 0,
       ordenes_hoy: ventas?.data?.total_ordenes || 0,
       mesas_ocupadas: mesas?.mesas?.filter(m => m.estado === 'ocupada')?.length || 0,
       pedidos_pendientes: pedidos?.pedidos?.length || 0,
+      reservas_hoy: reservas?.total ?? 0,
     })
   }
 
@@ -120,7 +123,7 @@ export default function Inicio() {
         </p>
 
         {stats && (
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: '10px', marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: '10px', marginBottom: '24px' }}>
             <div style={{
               borderRadius: '14px', padding: '14px', textAlign: 'center',
               border: '1px solid rgba(76,175,80,0.25)',
@@ -144,6 +147,14 @@ export default function Inicio() {
             }}>
               <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--k-info)' }}>{stats.pedidos_pendientes}</div>
               <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginTop: '2px' }}>Pendientes</div>
+            </div>
+            <div style={{
+              borderRadius: '14px', padding: '14px', textAlign: 'center',
+              border: '1px solid rgba(245,158,11,0.25)',
+              background: 'var(--k-surface-2)',
+            }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: '#F59E0B' }}>{stats.reservas_hoy ?? 0}</div>
+              <div style={{ fontSize: '11px', color: 'var(--k-text-secondary)', marginTop: '2px' }}>Reservas hoy</div>
             </div>
           </div>
         )}

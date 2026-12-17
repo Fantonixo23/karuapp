@@ -4,10 +4,10 @@ import { ROLES_KEY } from '../decorators/roles.decorator';
 import { MODULE_KEY } from '../decorators/modules.decorator';
 
 const MODULOS_POR_ROL: Record<string, string[]> = {
-  superadmin: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
-  administrador: ['mesas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
-  cajero: ['mesas', 'caja', 'delivery', 'cocina'],
-  mesero: ['mesas', 'cocina'],
+  superadmin: ['mesas', 'reservas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
+  administrador: ['mesas', 'reservas', 'cocina', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'configuracion', 'metodosPago', 'carta', 'autoservicio'],
+  cajero: ['mesas', 'reservas', 'caja', 'delivery', 'cocina'],
+  mesero: ['mesas', 'reservas', 'cocina'],
   cocina: ['cocina'],
 };
 

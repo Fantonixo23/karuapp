@@ -28,6 +28,7 @@ model Restaurante {
   productos        Producto[]
   mesas            Mesa[]
   pedidos          Pedido[]
+  reservas         Reserva[]
   impresiones      Impresion[]
   configuraciones  Configuracion[]
   timbrados        Timbrado[]
@@ -139,9 +140,30 @@ model Mesa {
 
   restaurante Restaurante? @relation(fields: [restauranteId], references: [id])
   pedidos     Pedido[]
+  reservas    Reserva[]
 
   @@unique([restauranteId, numero])
   @@map("mesas")
+}
+
+model Reserva {
+  id               Int      @id @default(autoincrement())
+  restauranteId    Int?     @map("restaurante_id")
+  mesaId           Int?     @map("mesa_id")
+  nombreCliente    String   @map("nombre_cliente")
+  telefono         String?
+  cantidadPersonas Int      @default(2) @map("cantidad_personas")
+  fecha            DateTime @db.Date
+  hora             String
+  notas            String?
+  estado           String   @default("pendiente")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  restaurante Restaurante? @relation(fields: [restauranteId], references: [id])
+  mesa        Mesa?        @relation(fields: [mesaId], references: [id])
+
+  @@map("reservas")
 }
 
 model Pedido {

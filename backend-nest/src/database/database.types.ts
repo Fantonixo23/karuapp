@@ -97,6 +97,21 @@ export interface DB {
     updated_at: Timestamp;
   };
 
+  reservas: {
+    id: ColumnType<number, number | undefined, number>;
+    restaurante_id: number | null;
+    mesa_id: number | null;
+    nombre_cliente: string;
+    telefono: string | null;
+    cantidad_personas: ColumnType<number, number | undefined, number>;
+    fecha: Date | string;
+    hora: string;
+    notas: string | null;
+    estado: ColumnType<string, string | undefined, string>;
+    created_at: Timestamp;
+    updated_at: Timestamp;
+  };
+
   pedidos: {
     id: ColumnType<number, number | undefined, number>;
     restaurante_id: number | null;

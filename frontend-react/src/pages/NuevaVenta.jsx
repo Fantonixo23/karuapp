@@ -462,6 +462,11 @@ export default function NuevaVenta() {
                       <div style={s.estadoBadge(m.estado)}>
                         {st.texto}
                       </div>
+                      {m.reserva_proxima && (
+                        <div style={{ marginTop: '2px', fontSize: '9px', color: '#F59E0B', fontWeight: '700', lineHeight: 1.2, textAlign: 'center' }}>
+                          Reserva {String(m.reserva_proxima.hora).slice(0,5)}
+                        </div>
+                      )}
                     </div>
                   )
                 })

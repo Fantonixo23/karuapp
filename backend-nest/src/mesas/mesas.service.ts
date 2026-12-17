@@ -9,9 +9,59 @@ export class MesasService {
   constructor(private db: DatabaseService) {}
 
   async listar(restauranteId: number) {
-    return this.db.run(async (db) =>
-      db.selectFrom('mesas').selectAll().where('restaurante_id', '=', restauranteId).orderBy('numero', 'asc').execute(),
-    );
+    return this.db.run(async (db) => {
+      const mesas = await db
+        .selectFrom('mesas')
+        .selectAll()
+        .where('restaurante_id', '=', restauranteId)
+        .orderBy('numero', 'asc')
+        .execute();
+
+      // Indicador de reserva próxima (hoy en adelante, activa)
+      let reservas: any[] = [];
+      try {
+        const hoy = new Date();
+        const yyyy = hoy.getFullYear();
+        const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoy.getDate()).padStart(2, '0');
+        const fechaHoy = `${yyyy}-${mm}-${dd}`;
+        reservas = await db
+          .selectFrom('reservas')
+          .select(['id', 'mesa_id', 'nombre_cliente', 'fecha', 'hora', 'cantidad_personas', 'estado'])
+          .where('restaurante_id', '=', restauranteId)
+          .where('mesa_id', 'is not', null)
+          .where('estado', 'in', ['pendiente', 'confirmada'])
+          .where('fecha', '>=', fechaHoy as any)
+          .orderBy('fecha', 'asc')
+          .orderBy('hora', 'asc')
+          .execute() as any[];
+      } catch {
+        // tabla reservas puede no existir aún (pre-migración)
+      }
+
+      const proxPorMesa = new Map<number, any>();
+      for (const r of reservas as any[]) {
+        const mesaId = Number(r.mesa_id);
+        if (!proxPorMesa.has(mesaId)) proxPorMesa.set(mesaId, r);
+      }
+
+      return (mesas as any[]).map((m) => {
+        const r = proxPorMesa.get(Number(m.id));
+        return {
+          ...m,
+          reserva_proxima: r
+            ? {
+                id: r.id,
+                nombre_cliente: r.nombre_cliente,
+                fecha: r.fecha,
+                hora: r.hora,
+                cantidad_personas: r.cantidad_personas,
+                estado: r.estado,
+              }
+            : null,
+        };
+      });
+    });
   }
 
   async crear(restauranteId: number, data: { numero: number; nombre?: string; capacidad?: number; area?: string }) {

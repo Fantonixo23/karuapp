@@ -8,6 +8,7 @@ import Autoservicio from './pages/Autoservicio'
 import NuevaVenta from './pages/NuevaVenta'
 import Cocina from './pages/Cocina'
 import Barra from './pages/Barra'
+import Reservas from './pages/Reservas'
 import Caja from './pages/Caja'
 import Delivery from './pages/Delivery'
 import Informes from './pages/Informes'
@@ -100,6 +101,7 @@ export default function App() {
             <Routes>
               <Route path="inicio" element={<Inicio />} />
               <Route path="mesas" element={<NuevaVenta />} />
+              <Route path="reservas" element={<Reservas />} />
               <Route path="cocina" element={<Cocina />} />
               <Route path="barra" element={<Barra />} />
               <Route path="caja" element={<MobileGuard><Caja /></MobileGuard>} />

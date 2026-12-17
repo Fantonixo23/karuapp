@@ -1,5 +1,6 @@
 export const ALL_AREAS = [
   { path: '/app/mesas', icon: 'table_restaurant', label: 'Mesas', desc: 'Gestionar mesas', modulo: 'mesas' },
+  { path: '/app/reservas', icon: 'event_available', label: 'Reservas', desc: 'Reservas de mesas', modulo: 'reservas' },
   { path: '/app/cocina', icon: 'restaurant', label: 'Cocina', desc: 'Pedidos en cocina', modulo: 'cocina' },
   { path: '/app/barra', icon: 'local_bar', label: 'Barra', desc: 'Pedidos de barra', modulo: 'barra' },
   { path: '/app/caja', icon: 'point_of_sale', label: 'Caja', desc: 'Cobros y facturas', modulo: 'caja' },
@@ -23,10 +24,10 @@ export const ROL_INFO = {
 }
 
 export const MODULOS_POR_ROL = {
-  superadmin: ['inicio', 'mesas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
-  administrador: ['inicio', 'mesas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
-  cajero:        ['inicio', 'mesas', 'caja', 'delivery', 'cocina', 'barra', 'carta'],
-  mesero:        ['inicio', 'mesas', 'cocina', 'barra', 'carta'],
+  superadmin: ['inicio', 'mesas', 'reservas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
+  administrador: ['inicio', 'mesas', 'reservas', 'cocina', 'barra', 'caja', 'delivery', 'informes', 'productos', 'inventario', 'funcionarios', 'carta', 'autoservicio', 'configuracion', 'metodosPago'],
+  cajero:        ['inicio', 'mesas', 'reservas', 'caja', 'delivery', 'cocina', 'barra', 'carta'],
+  mesero:        ['inicio', 'mesas', 'reservas', 'cocina', 'barra', 'carta'],
   cocina:        ['inicio', 'cocina', 'barra'],
 }
 

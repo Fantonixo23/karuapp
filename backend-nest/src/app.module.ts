@@ -7,6 +7,7 @@ import { RealtimeModule } from './realtime/realtime.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { ProductosModule } from './productos/productos.module';
 import { MesasModule } from './mesas/mesas.module';
+import { ReservasModule } from './reservas/reservas.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { PedidosModule } from './pedidos/pedidos.module';
 import { CocinaModule } from './cocina/cocina.module';
@@ -34,6 +35,7 @@ import { RlsContextInterceptor } from './common/interceptors/rls-context.interce
     TenantsModule,
     ProductosModule,
     MesasModule,
+    ReservasModule,
     UsuariosModule,
     PedidosModule,
     CocinaModule,
