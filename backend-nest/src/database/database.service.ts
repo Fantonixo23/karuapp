@@ -62,8 +62,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit() {
-    const conn = await this.pool.connect();
-    conn.release();
+    try {
+      const conn = await this.pool.connect();
+      conn.release();
+    } catch (err) {
+      console.error('No se pudo conectar a la base al iniciar:', err instanceof Error ? err.message : err);
+    }
   }
 
   async onModuleDestroy() {

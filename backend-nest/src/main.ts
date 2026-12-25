@@ -23,7 +23,7 @@ function resolveOrigins(): string[] {
     .filter(Boolean);
 
   if (process.env.NODE_ENV === 'production' && configured.length === 0) {
-    throw new Error('CORS_ORIGINS es obligatorio en produccion (lista separada por comas).');
+    console.warn('CORS_ORIGINS no configurado; usando origenes por defecto de Vercel.');
   }
 
   return [...new Set([...BASE_ORIGINS, ...configured])];
